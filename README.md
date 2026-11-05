@@ -109,6 +109,23 @@ en [`BajoCero_API_Server.http`](BajoCero_API_Server/BajoCero_API_Server.http).
 | `gerente` | `empleados.leer`, `empleados.actualizar`, `roles.leer`, `roles.asignar`, `clientes.leer`, `clientes.historial.leer` |
 | `vendedor` | `clientes.crear`, `clientes.leer`, `clientes.historial.leer` |
 
+## Despliegue en Render (Docker)
+
+El repositorio incluye `BajoCeroBackend/Dockerfile` y un blueprint `render.yaml`.
+
+1. En Render: **New → Blueprint** y selecciona el repositorio, o **New → Web Service → Docker** con:
+   - **Root Directory:** `BajoCeroBackend`
+   - **Dockerfile Path:** `./Dockerfile`
+   - **Health Check Path:** `/api/salud`
+2. Configura las variables de entorno (no subas secretos al repo):
+   - `ConnectionStrings__DefaultConnection`: cadena completa a PostgreSQL (`SSL Mode=Require`).
+   - `Setup__BootstrapToken`: token para crear el primer administrador.
+   - `Seed__EjecutarAlIniciar`: `true` (siembra roles y permisos).
+3. El contenedor escucha en `$PORT` (Render lo inyecta) y responde en `/api/salud`.
+
+Recuerda que la instancia de RDS debe aceptar conexiones desde Render (acceso público o
+grupo de seguridad correspondiente) y mantener SSL habilitado.
+
 ## Estructura
 
 ```
