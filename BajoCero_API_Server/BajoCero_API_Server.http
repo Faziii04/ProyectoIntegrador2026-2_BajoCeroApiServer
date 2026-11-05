@@ -1,0 +1,250 @@
+@host = http://localhost:5130
+@empleadoId = 1
+@clienteId = 1
+
+### ---------------------------------------------------------------
+### Sistema
+### ---------------------------------------------------------------
+
+### Estado del servicio y de la base de datos
+GET {{host}}/api/salud
+
+### Estado de la configuracion inicial
+GET {{host}}/api/setup/estado
+
+### Crear el primer administrador (solo funciona una vez)
+POST {{host}}/api/setup/administrador
+Content-Type: application/json
+
+{
+  "token": "bajocero-setup-2026",
+  "nombreUsuario": "admin",
+  "contrasena": "Admin2026!",
+  "nombres": "Ana",
+  "apellidos": "Quispe",
+  "ci": "12345678",
+  "correo": "admin@bajocero.bo",
+  "telefono": "70000000"
+}
+
+### ---------------------------------------------------------------
+### RF04 - Inicio de sesion
+### ---------------------------------------------------------------
+
+### Login de empleado
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "usuario": "admin",
+  "contrasena": "Admin2026!",
+  "tipo": "empleado"
+}
+
+### Login de cliente
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "usuario": "cliente.demo",
+  "contrasena": "Cliente2026!",
+  "tipo": "cliente"
+}
+
+### Login sin indicar tipo (autodetecta)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "usuario": "admin",
+  "contrasena": "Admin2026!"
+}
+
+### Actor actual segun headers
+GET {{host}}/api/auth/contexto
+X-Empleado-Id: {{empleadoId}}
+
+### ---------------------------------------------------------------
+### RF02 - Roles y permisos
+### ---------------------------------------------------------------
+
+### Listar roles
+GET {{host}}/api/roles
+X-Empleado-Id: {{empleadoId}}
+
+### Detalle de un rol
+GET {{host}}/api/roles/2
+X-Empleado-Id: {{empleadoId}}
+
+### Catalogo de permisos
+GET {{host}}/api/permisos
+X-Empleado-Id: {{empleadoId}}
+
+### Crear un rol
+POST {{host}}/api/roles
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "prueva",
+  "descripcion": "Prueba hecha el 5/11/2026",
+  "permisos": ["clientes.leer", "clientes.historial.leer"]
+}
+
+### Reemplazar los permisos de un rol
+PUT {{host}}/api/roles/4/permisos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "permisos": ["clientes.leer"]
+}
+
+### ---------------------------------------------------------------
+### RF01 - Registro de empleados
+### ---------------------------------------------------------------
+
+### Crear empleado con rol vendedor (rolId 3)
+POST {{host}}/api/empleados
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombreUsuario": "vendedor1",
+  "contrasena": "Vende2026!",
+  "nombres": "Luis",
+  "apellidos": "Mamani",
+  "ci": "87654321",
+  "telefono": "71111111",
+  "correo": "luis@bajocero.bo",
+  "roles": [{ "rolId": 3 }]
+}
+
+### Listar empleados
+GET {{host}}/api/empleados?pagina=1&tamano=20
+X-Empleado-Id: {{empleadoId}}
+
+### Detalle de un empleado
+GET {{host}}/api/empleados/2
+X-Empleado-Id: {{empleadoId}}
+
+### Asignar un rol con vigencia (la fecha fin es exclusiva)
+POST {{host}}/api/empleados/2/roles
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "rolId": 2,
+  "fechaFin": "2026-12-31"
+}
+
+### Historial de roles del empleado
+GET {{host}}/api/empleados/2/roles
+X-Empleado-Id: {{empleadoId}}
+
+### Cerrar la vigencia de un rol
+PUT {{host}}/api/empleados/2/roles/2
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "fechaFin": "2026-11-05"
+}
+
+### ---------------------------------------------------------------
+### RF03 - Desactivacion de cuentas
+### ---------------------------------------------------------------
+
+### Desactivar empleado
+POST {{host}}/api/empleados/2/desactivar
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "motivo": "Fin de contrato"
+}
+
+### Con el empleado desactivado, su header deja de funcionar (403 cuenta_inactiva)
+GET {{host}}/api/roles
+X-Empleado-Id: 2
+
+### Reactivar cuenta
+POST {{host}}/api/empleados/2/reactivar
+X-Empleado-Id: {{empleadoId}}
+
+### ---------------------------------------------------------------
+### RF28 - Registro de clientes
+### ---------------------------------------------------------------
+
+### Autorregistro web de cliente particular
+POST {{host}}/api/clientes/autorregistro
+Content-Type: application/json
+
+{
+  "tipo": "particular",
+  "nombreUsuario": "cliente.demo",
+  "contrasena": "Cliente2026!",
+  "razonSocial": "Maria Lopez",
+  "ci": "55556666",
+  "telefono": "72222222",
+  "correo": "maria@correo.bo"
+}
+
+### Autorregistro web de empresa
+POST {{host}}/api/clientes/autorregistro
+Content-Type: application/json
+
+{
+  "tipo": "empresa",
+  "nombreUsuario": "empresa.demo",
+  "contrasena": "Empresa2026!",
+  "razonSocial": "Comercial El Sol SRL",
+  "nit": "1020304050",
+  "correo": "compras@elsol.bo"
+}
+
+### Registro interno por un empleado (permiso clientes.crear)
+POST {{host}}/api/clientes
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "tipo": "particular",
+  "nombreUsuario": "cliente.interno",
+  "contrasena": "Interno2026!",
+  "razonSocial": "Pedro Rojas",
+  "ci": "44443333",
+  "telefono": "73333333"
+}
+
+### Listar clientes
+GET {{host}}/api/clientes?texto=maria&pagina=1&tamano=20
+X-Empleado-Id: {{empleadoId}}
+
+### Detalle de un cliente
+GET {{host}}/api/clientes/1
+X-Empleado-Id: {{empleadoId}}
+
+### ---------------------------------------------------------------
+### RF30 - Historial del cliente
+### ---------------------------------------------------------------
+
+### Historial propio (cliente)
+GET {{host}}/api/clientes/yo/historial
+X-Cliente-Id: {{clienteId}}
+
+### Compras propias con filtros
+GET {{host}}/api/clientes/yo/historial/compras?desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=20
+X-Cliente-Id: {{clienteId}}
+
+### Pedidos propios filtrados por estado
+GET {{host}}/api/clientes/yo/historial/pedidos?estado=cancelado
+X-Cliente-Id: {{clienteId}}
+
+### Historial de un cliente consultado por un empleado
+GET {{host}}/api/clientes/1/historial
+X-Empleado-Id: {{empleadoId}}
+
+### Compras de un cliente consultadas por un empleado
+GET {{host}}/api/clientes/1/historial/compras
+X-Empleado-Id: {{empleadoId}}

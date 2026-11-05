@@ -1,0 +1,128 @@
+# BajoCero API Server
+
+API REST en ASP.NET Core (.NET 10) sobre PostgreSQL, esquema `BajoCero`.
+Cubre el inicio de sesión de clientes y empleados, el registro de clientes y
+empleados, la gestión de roles/permisos con vigencia, la desactivación de cuentas
+y el historial de compras y pedidos del cliente.
+
+> Este proyecto es **solo el servidor de API**: no renderiza vistas ni sirve la web.
+> Un cliente web independiente consume estos endpoints JSON.
+
+## Requisitos
+
+- .NET SDK 10.0
+- PostgreSQL 15 o superior (probado contra PostgreSQL 18.3 en RDS)
+
+## Configuración
+
+`BajoCero_API_Server/appsettings.json`:
+
+| Clave | Descripción |
+| --- | --- |
+| `ConnectionStrings:DefaultConnection` | Cadena de conexión a PostgreSQL. La base debe contener el esquema `BajoCero`. |
+| `Seed:EjecutarAlIniciar` | Si es `true`, al arrancar se siembran permisos y roles base que falten. |
+| `Setup:BootstrapToken` | Token para crear el primer administrador con `POST /api/setup/administrador`. |
+
+La cadena de conexión actual apunta a la base `BajoCero` del servidor RDS del
+proyecto. Si se recrea la base, el esquema completo está en
+[`db/01_schema.sql`](db/01_schema.sql) (63 tablas, restricciones y claves foráneas).
+
+## Puesta en marcha
+
+```bash
+cd BajoCeroBackend
+dotnet restore
+dotnet run --project BajoCero_API_Server
+```
+
+- API: <http://localhost:5130>
+- OpenAPI: <http://localhost:5130/openapi/v1.json>
+- Salud: `GET /api/salud`
+
+### Crear el primer administrador
+
+Con la base vacía no existe ningún empleado. Se crea el primero una sola vez:
+
+```http
+POST /api/setup/administrador
+Content-Type: application/json
+
+{
+  "token": "bajocero-setup-2026",
+  "nombreUsuario": "admin",
+  "contrasena": "Admin2026!",
+  "nombres": "Ana",
+  "apellidos": "Quispe",
+  "ci": "12345678",
+  "correo": "admin@bajocero.bo",
+  "telefono": "70000000"
+}
+```
+
+Después del primer administrador, el endpoint responde `409 setup_ya_realizado`.
+
+## Identificación del actor
+
+Todavía no se usan tokens ni cookies. Cada petición que necesita saber *quién*
+la hace envía uno de estos headers:
+
+| Header | Uso |
+| --- | --- |
+| `X-Empleado-Id: <id>` | Empleado activo. Sus roles y permisos se leen de la base en cada petición. |
+| `X-Cliente-Id: <id>` | Cliente activo. |
+
+El middleware valida en **cada** petición que la cuenta siga activa: al desactivar
+un empleado, su header deja de funcionar de inmediato (RF03). Cuando se implemente
+autenticación real (JWT), este middleware es el único punto a reemplazar.
+
+## Endpoints
+
+Ver la referencia completa en [`docs/API.md`](docs/API.md) y ejemplos ejecutables
+en [`BajoCero_API_Server.http`](BajoCero_API_Server/BajoCero_API_Server.http).
+
+| Requisito | Endpoints |
+| --- | --- |
+| RF04 Inicio de sesión | `POST /api/auth/login`, `GET /api/auth/contexto` |
+| RF28 Registro de clientes | `POST /api/clientes/autorregistro`, `POST /api/clientes`, `GET /api/clientes`, `GET /api/clientes/{id}` |
+| RF01 Registro de empleados | `POST /api/empleados`, `GET /api/empleados`, `GET /api/empleados/{id}` |
+| RF02 Roles y permisos | `GET/POST /api/roles`, `PUT /api/roles/{id}`, `PUT /api/roles/{id}/permisos`, `GET /api/permisos`, `POST/PUT /api/empleados/{id}/roles` |
+| RF03 Desactivación de cuentas | `POST /api/empleados/{id}/desactivar`, `POST /api/empleados/{id}/reactivar` |
+| RF30 Historial del cliente | `GET /api/clientes/yo/historial[/compras|/pedidos]`, `GET /api/clientes/{id}/historial[...]` |
+
+## Modelo de seguridad
+
+- Contraseñas con **PBKDF2-SHA256** (210.000 iteraciones, sal de 128 bits), formato
+  autodescriptivo `pbkdf2-sha256$iteraciones$sal$hash` en `contrasena_hash`.
+- Permisos por código (`clientes.leer`, `roles.asignar`, ...) agrupados en roles.
+- Las asignaciones de rol tienen **fechas de vigencia** y nunca se borran: cerrar
+  una vigencia solo escribe `fecha_fin` (la fecha fin es **exclusiva**).
+- Cada cambio de empleado, rol, permisos, asignación y cliente queda en
+  `auditoria` con el valor anterior y el nuevo en `jsonb`.
+- Se protegen dos invariantes: el rol `administrador` no puede perder permisos ni
+  desactivarse, y no se puede desactivar al último administrador activo.
+
+## Roles base
+
+| Rol | Permisos |
+| --- | --- |
+| `administrador` | Todos (11) |
+| `gerente` | `empleados.leer`, `empleados.actualizar`, `roles.leer`, `roles.asignar`, `clientes.leer`, `clientes.historial.leer` |
+| `vendedor` | `clientes.crear`, `clientes.leer`, `clientes.historial.leer` |
+
+## Estructura
+
+```
+BajoCero_API_Server/
+├── Common/         ProblemDetails, validación, paginación, reloj, error global
+├── Data/           DbContext y entidades mapeadas al esquema BajoCero
+├── Features/
+│   ├── Auth/       RF04 login y contexto
+│   ├── Clientes/   RF28 registro y consulta de clientes
+│   ├── Empleados/  RF01/RF03 registro, desactivación y roles del empleado
+│   ├── Roles/      RF02 roles y permisos
+│   ├── Historial/  RF30 compras y pedidos
+│   └── Setup/      configuración inicial (primer administrador)
+├── Seguridad/      hashing, actor por headers, permisos base
+├── Servicios/      auditoría y siembra de seguridad
+└── db/             DDL del esquema
+```
