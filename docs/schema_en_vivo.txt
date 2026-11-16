@@ -1,0 +1,1134 @@
+### SESSION
+database = BajoCero
+host     = database-1.c36os0cm0zah.us-east-2.rds.amazonaws.com:5432
+server   = 18.3
+
+### SCHEMAS
+BajoCero
+public
+
+### OBJECT COUNTS per schema
+BajoCero | 63 | 0 | 0 | 46
+
+### TABLES + EXACT ROW COUNTS
+BajoCero.ajuste_inventario | 0
+BajoCero.alerta | 0
+BajoCero.almacenamiento | 0
+BajoCero.asignacion_rol | 5
+BajoCero.asignacion_vehiculo | 0
+BajoCero.auditoria | 29
+BajoCero.carga_recorrido | 0
+BajoCero.cargo_reposicion | 0
+BajoCero.cliente | 8
+BajoCero.comprobante_pago | 0
+BajoCero.consumo_insumo | 0
+BajoCero.credito_cliente | 0
+BajoCero.cuenta_cliente | 8
+BajoCero.cuenta_empleado | 4
+BajoCero.detalle_pedido | 0
+BajoCero.detalle_pedido_cliente | 2
+BajoCero.detalle_recepcion | 0
+BajoCero.detalle_venta | 2
+BajoCero.devolucion_activo | 0
+BajoCero.direccion_cliente | 0
+BajoCero.empleado | 4
+BajoCero.entrega | 0
+BajoCero.envio_comprobante | 0
+BajoCero.factura | 1
+BajoCero.formato_paquete | 1
+BajoCero.historial_estado_entrega | 0
+BajoCero.historial_estado_pedido | 6
+BajoCero.insumo | 0
+BajoCero.insumo_almacenamiento | 0
+BajoCero.intento_entrega | 0
+BajoCero.lote | 1
+BajoCero.movimiento_inventario | 0
+BajoCero.notificacion_cliente | 0
+BajoCero.orden_produccion | 1
+BajoCero.pago | 2
+BajoCero.pago_cargo | 0
+BajoCero.pedido_cliente | 2
+BajoCero.pedido_insumo | 0
+BajoCero.perdida_produccion | 0
+BajoCero.permiso | 11
+BajoCero.prestamo_activo | 0
+BajoCero.producto | 1
+BajoCero.promocion | 0
+BajoCero.promocion_producto | 0
+BajoCero.proveedor | 0
+BajoCero.recepcion_pedido | 0
+BajoCero.receta_producto | 0
+BajoCero.recorrido | 0
+BajoCero.reembolso | 0
+BajoCero.repartidor | 0
+BajoCero.reserva_stock | 0
+BajoCero.resolucion_entrega_fallida | 0
+BajoCero.rol | 6
+BajoCero.rol_permiso | 24
+BajoCero.stock_lote | 0
+BajoCero.tarifa_envio | 0
+BajoCero.telefono_proveedor | 0
+BajoCero.tipo_activo | 0
+BajoCero.vehiculo | 0
+BajoCero.venta | 2
+BajoCero.venta_promocion | 0
+BajoCero.zona_cobertura | 0
+BajoCero.zona_repartidor | 0
+
+### COLUMNS
+BajoCero.ajuste_inventario | 1 | ajuste_id | integer(32,0) | NO | 
+BajoCero.ajuste_inventario | 2 | movimiento_id | bigint(64,0) | NO | 
+BajoCero.ajuste_inventario | 3 | cantidad_anterior | numeric(12,4) | NO | 
+BajoCero.ajuste_inventario | 4 | cantidad_resultante | numeric(12,4) | NO | 
+BajoCero.ajuste_inventario | 5 | motivo | text | NO | 
+BajoCero.ajuste_inventario | 6 | empleado_id | integer(32,0) | NO | 
+BajoCero.ajuste_inventario | 7 | fecha_hora | timestamp with time zone | NO | now()
+BajoCero.alerta | 1 | alerta_id | bigint(64,0) | NO | 
+BajoCero.alerta | 2 | tipo | character varying(20) | NO | 
+BajoCero.alerta | 3 | referencia_tabla | character varying(50) | NO | 
+BajoCero.alerta | 4 | referencia_id | bigint(64,0) | NO | 
+BajoCero.alerta | 5 | fecha_generacion | timestamp with time zone | NO | now()
+BajoCero.alerta | 6 | estado | character varying(10) | NO | 'activa'::character varying
+BajoCero.alerta | 7 | empleado_atiende_id | integer(32,0) | YES | 
+BajoCero.alerta | 8 | fecha_atencion | timestamp with time zone | YES | 
+BajoCero.alerta | 9 | observacion | text | YES | 
+BajoCero.almacenamiento | 1 | almacenamiento_id | integer(32,0) | NO | 
+BajoCero.almacenamiento | 2 | nombre | character varying(100) | NO | 
+BajoCero.almacenamiento | 3 | tipo | character varying(20) | NO | 
+BajoCero.almacenamiento | 4 | descripcion | text | YES | 
+BajoCero.almacenamiento | 5 | direccion_referencia | character varying(255) | YES | 
+BajoCero.almacenamiento | 6 | capacidad | numeric(12,2) | YES | 
+BajoCero.almacenamiento | 7 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.asignacion_rol | 1 | empleado_id | integer(32,0) | NO | 
+BajoCero.asignacion_rol | 2 | rol_id | integer(32,0) | NO | 
+BajoCero.asignacion_rol | 3 | fecha_inicio | date | NO | CURRENT_DATE
+BajoCero.asignacion_rol | 4 | fecha_fin | date | YES | 
+BajoCero.asignacion_rol | 5 | asignado_por_id | integer(32,0) | YES | 
+BajoCero.asignacion_vehiculo | 1 | asignacion_id | integer(32,0) | NO | 
+BajoCero.asignacion_vehiculo | 2 | vehiculo_id | integer(32,0) | NO | 
+BajoCero.asignacion_vehiculo | 3 | repartidor_id | integer(32,0) | NO | 
+BajoCero.asignacion_vehiculo | 4 | fecha_inicio | timestamp with time zone | NO | 
+BajoCero.asignacion_vehiculo | 5 | fecha_fin | timestamp with time zone | YES | 
+BajoCero.auditoria | 1 | auditoria_id | bigint(64,0) | NO | 
+BajoCero.auditoria | 2 | fecha_hora | timestamp with time zone | NO | now()
+BajoCero.auditoria | 3 | empleado_id | integer(32,0) | YES | 
+BajoCero.auditoria | 4 | cliente_id | integer(32,0) | YES | 
+BajoCero.auditoria | 5 | entidad | character varying(50) | NO | 
+BajoCero.auditoria | 6 | registro_id | character varying(50) | NO | 
+BajoCero.auditoria | 7 | operacion | character varying(10) | NO | 
+BajoCero.auditoria | 8 | valor_anterior | jsonb | YES | 
+BajoCero.auditoria | 9 | valor_nuevo | jsonb | YES | 
+BajoCero.carga_recorrido | 1 | recorrido_id | integer(32,0) | NO | 
+BajoCero.carga_recorrido | 2 | lote_id | integer(32,0) | NO | 
+BajoCero.carga_recorrido | 3 | formato_id | integer(32,0) | NO | 
+BajoCero.carga_recorrido | 4 | cantidad_cargada | integer(32,0) | NO | 
+BajoCero.carga_recorrido | 5 | cantidad_entregada | integer(32,0) | NO | 0
+BajoCero.carga_recorrido | 6 | cantidad_retornada | integer(32,0) | NO | 0
+BajoCero.carga_recorrido | 7 | cantidad_perdida | integer(32,0) | NO | 0
+BajoCero.carga_recorrido | 8 | justificacion | text | YES | 
+BajoCero.cargo_reposicion | 1 | cargo_id | integer(32,0) | NO | 
+BajoCero.cargo_reposicion | 2 | prestamo_id | integer(32,0) | NO | 
+BajoCero.cargo_reposicion | 3 | cantidad | integer(32,0) | NO | 
+BajoCero.cargo_reposicion | 4 | importe | numeric(10,2) | NO | 
+BajoCero.cargo_reposicion | 5 | fecha | date | NO | CURRENT_DATE
+BajoCero.cargo_reposicion | 6 | estado | character varying(10) | NO | 'pendiente'::character varying
+BajoCero.cargo_reposicion | 7 | empleado_confirma_id | integer(32,0) | NO | 
+BajoCero.cliente | 1 | cliente_id | integer(32,0) | NO | 
+BajoCero.cliente | 2 | cuenta_cliente_id | integer(32,0) | YES | 
+BajoCero.cliente | 3 | tipo | character varying(12) | NO | 
+BajoCero.cliente | 4 | razon_social | character varying(150) | NO | 
+BajoCero.cliente | 5 | ci | character varying(30) | YES | 
+BajoCero.cliente | 6 | nit | character varying(30) | YES | 
+BajoCero.cliente | 7 | telefono | character varying(30) | YES | 
+BajoCero.cliente | 8 | correo | character varying(120) | YES | 
+BajoCero.cliente | 9 | preferido_canal | character varying(10) | NO | 'correo'::character varying
+BajoCero.cliente | 10 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.cliente | 11 | fecha_registro | date | NO | CURRENT_DATE
+BajoCero.comprobante_pago | 1 | comprobante_pago_id | integer(32,0) | NO | 
+BajoCero.comprobante_pago | 2 | pago_id | integer(32,0) | NO | 
+BajoCero.comprobante_pago | 3 | imagen_url | character varying(255) | NO | 
+BajoCero.comprobante_pago | 4 | fecha_adjunto | timestamp with time zone | NO | now()
+BajoCero.comprobante_pago | 5 | empleado_id | integer(32,0) | YES | 
+BajoCero.comprobante_pago | 6 | cliente_id | integer(32,0) | YES | 
+BajoCero.consumo_insumo | 1 | orden_id | integer(32,0) | NO | 
+BajoCero.consumo_insumo | 2 | insumo_id | integer(32,0) | NO | 
+BajoCero.consumo_insumo | 3 | cantidad_prevista | numeric(12,4) | NO | 
+BajoCero.consumo_insumo | 4 | cantidad_consumida | numeric(12,4) | YES | 
+BajoCero.consumo_insumo | 5 | costo_unitario | numeric(12,4) | YES | 
+BajoCero.credito_cliente | 1 | credito_id | integer(32,0) | NO | 
+BajoCero.credito_cliente | 2 | cliente_id | integer(32,0) | NO | 
+BajoCero.credito_cliente | 3 | estado | character varying(12) | NO | 
+BajoCero.credito_cliente | 4 | limite | numeric(12,2) | YES | 
+BajoCero.credito_cliente | 5 | plazo_dias | integer(32,0) | YES | 
+BajoCero.credito_cliente | 6 | condiciones | text | YES | 
+BajoCero.credito_cliente | 7 | empleado_autoriza_id | integer(32,0) | NO | 
+BajoCero.credito_cliente | 8 | fecha_inicio | date | NO | CURRENT_DATE
+BajoCero.credito_cliente | 9 | fecha_fin | date | YES | 
+BajoCero.cuenta_cliente | 1 | cuenta_cliente_id | integer(32,0) | NO | 
+BajoCero.cuenta_cliente | 2 | nombre_usuario | character varying(60) | NO | 
+BajoCero.cuenta_cliente | 3 | contrasena_hash | character varying(255) | YES | 
+BajoCero.cuenta_cliente | 4 | estado | character varying(20) | NO | 'pendiente_activacion'::character varying
+BajoCero.cuenta_cliente | 5 | verificado_correo | boolean | NO | false
+BajoCero.cuenta_cliente | 6 | fecha_creacion | timestamp with time zone | NO | now()
+BajoCero.cuenta_cliente | 7 | ultimo_acceso | timestamp with time zone | YES | 
+BajoCero.cuenta_cliente | 8 | perfil_foto_url | character varying(255) | YES | 
+BajoCero.cuenta_empleado | 1 | cuenta_empleado_id | integer(32,0) | NO | 
+BajoCero.cuenta_empleado | 2 | nombre_usuario | character varying(60) | NO | 
+BajoCero.cuenta_empleado | 3 | contrasena_hash | character varying(255) | NO | 
+BajoCero.cuenta_empleado | 4 | estado | character varying(15) | NO | 'activo'::character varying
+BajoCero.cuenta_empleado | 5 | fecha_creacion | timestamp with time zone | NO | now()
+BajoCero.cuenta_empleado | 6 | ultimo_acceso | timestamp with time zone | YES | 
+BajoCero.cuenta_empleado | 7 | perfil_foto_url | character varying(255) | YES | 
+BajoCero.detalle_pedido | 1 | pedido_id | integer(32,0) | NO | 
+BajoCero.detalle_pedido | 2 | insumo_id | integer(32,0) | NO | 
+BajoCero.detalle_pedido | 3 | cantidad_solicitada | numeric(12,4) | NO | 
+BajoCero.detalle_pedido | 4 | costo_unitario | numeric(12,4) | NO | 
+BajoCero.detalle_pedido_cliente | 1 | pedido_cliente_id | integer(32,0) | NO | 
+BajoCero.detalle_pedido_cliente | 2 | formato_id | integer(32,0) | NO | 
+BajoCero.detalle_pedido_cliente | 3 | cantidad_paquetes | integer(32,0) | NO | 
+BajoCero.detalle_pedido_cliente | 4 | unidades_equivalentes | integer(32,0) | NO | 
+BajoCero.detalle_pedido_cliente | 5 | precio_unitario_pactado | numeric(10,2) | NO | 
+BajoCero.detalle_recepcion | 1 | recepcion_id | integer(32,0) | NO | 
+BajoCero.detalle_recepcion | 2 | insumo_id | integer(32,0) | NO | 
+BajoCero.detalle_recepcion | 3 | almacenamiento_id | integer(32,0) | NO | 
+BajoCero.detalle_recepcion | 4 | cantidad_recibida | numeric(12,4) | NO | 
+BajoCero.detalle_venta | 1 | venta_id | integer(32,0) | NO | 
+BajoCero.detalle_venta | 2 | lote_id | integer(32,0) | NO | 
+BajoCero.detalle_venta | 3 | formato_id | integer(32,0) | NO | 
+BajoCero.detalle_venta | 4 | cantidad_paquetes | integer(32,0) | NO | 
+BajoCero.detalle_venta | 5 | unidades_equivalentes | integer(32,0) | NO | 
+BajoCero.detalle_venta | 6 | precio_unitario_cobrado | numeric(10,2) | NO | 
+BajoCero.detalle_venta | 7 | descuento_linea | numeric(10,2) | NO | 0
+BajoCero.devolucion_activo | 1 | devolucion_id | integer(32,0) | NO | 
+BajoCero.devolucion_activo | 2 | prestamo_id | integer(32,0) | NO | 
+BajoCero.devolucion_activo | 3 | cantidad | integer(32,0) | NO | 
+BajoCero.devolucion_activo | 4 | fecha | timestamp with time zone | NO | now()
+BajoCero.devolucion_activo | 5 | estado_activo | character varying(15) | NO | 
+BajoCero.devolucion_activo | 6 | empleado_id | integer(32,0) | NO | 
+BajoCero.devolucion_activo | 7 | entrega_id | integer(32,0) | YES | 
+BajoCero.direccion_cliente | 1 | direccion_id | integer(32,0) | NO | 
+BajoCero.direccion_cliente | 2 | cliente_id | integer(32,0) | NO | 
+BajoCero.direccion_cliente | 3 | alias | character varying(50) | YES | 
+BajoCero.direccion_cliente | 4 | direccion | character varying(255) | NO | 
+BajoCero.direccion_cliente | 5 | referencias | text | YES | 
+BajoCero.direccion_cliente | 6 | latitud | numeric(9,6) | NO | 
+BajoCero.direccion_cliente | 7 | longitud | numeric(9,6) | NO | 
+BajoCero.direccion_cliente | 8 | contacto_recepcion | character varying(100) | NO | 
+BajoCero.direccion_cliente | 9 | telefono_recepcion | character varying(30) | NO | 
+BajoCero.direccion_cliente | 10 | zona_id | integer(32,0) | YES | 
+BajoCero.direccion_cliente | 11 | estado | character varying(10) | NO | 'activa'::character varying
+BajoCero.empleado | 1 | empleado_id | integer(32,0) | NO | 
+BajoCero.empleado | 2 | cuenta_empleado_id | integer(32,0) | NO | 
+BajoCero.empleado | 3 | nombres | character varying(100) | NO | 
+BajoCero.empleado | 4 | apellidos | character varying(100) | NO | 
+BajoCero.empleado | 5 | ci | character varying(30) | NO | 
+BajoCero.empleado | 6 | telefono | character varying(30) | YES | 
+BajoCero.empleado | 7 | correo | character varying(120) | YES | 
+BajoCero.empleado | 8 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.empleado | 9 | ingreso_fecha | date | NO | CURRENT_DATE
+BajoCero.empleado | 10 | perfil_foto_url | character varying(255) | YES | 
+BajoCero.entrega | 1 | entrega_id | integer(32,0) | NO | 
+BajoCero.entrega | 2 | pedido_cliente_id | integer(32,0) | NO | 
+BajoCero.entrega | 3 | recorrido_id | integer(32,0) | YES | 
+BajoCero.entrega | 4 | orden_parada | integer(32,0) | YES | 
+BajoCero.entrega | 5 | estado | character varying(15) | NO | 'pendiente'::character varying
+BajoCero.entrega | 6 | fecha_hora_estado | timestamp with time zone | NO | now()
+BajoCero.entrega | 7 | incidencias | text | YES | 
+BajoCero.envio_comprobante | 1 | envio_id | integer(32,0) | NO | 
+BajoCero.envio_comprobante | 2 | comprobante_id | integer(32,0) | NO | 
+BajoCero.envio_comprobante | 3 | canal | character varying(10) | NO | 
+BajoCero.envio_comprobante | 4 | destino | character varying(120) | NO | 
+BajoCero.envio_comprobante | 5 | fecha_hora | timestamp with time zone | NO | now()
+BajoCero.envio_comprobante | 6 | resultado | character varying(10) | NO | 
+BajoCero.envio_comprobante | 7 | intentos | integer(32,0) | NO | 1
+BajoCero.factura | 1 | comprobante_id | integer(32,0) | NO | 
+BajoCero.factura | 2 | venta_id | integer(32,0) | NO | 
+BajoCero.factura | 3 | numero | character varying(30) | NO | 
+BajoCero.factura | 4 | fecha_emision | timestamp with time zone | NO | now()
+BajoCero.factura | 5 | total | numeric(12,2) | NO | 
+BajoCero.factura | 6 | estado_pago | character varying(10) | NO | 
+BajoCero.formato_paquete | 1 | formato_id | integer(32,0) | NO | 
+BajoCero.formato_paquete | 2 | producto_id | integer(32,0) | NO | 
+BajoCero.formato_paquete | 3 | nombre | character varying(50) | NO | 
+BajoCero.formato_paquete | 4 | unidades_por_paquete | integer(32,0) | NO | 
+BajoCero.formato_paquete | 5 | peso_paquete | numeric(10,3) | YES | 
+BajoCero.formato_paquete | 6 | precio_paquete | numeric(10,2) | YES | 
+BajoCero.formato_paquete | 7 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.historial_estado_entrega | 1 | historial_entrega_id | bigint(64,0) | NO | 
+BajoCero.historial_estado_entrega | 2 | entrega_id | integer(32,0) | NO | 
+BajoCero.historial_estado_entrega | 3 | estado_anterior | character varying(15) | YES | 
+BajoCero.historial_estado_entrega | 4 | estado_nuevo | character varying(15) | NO | 
+BajoCero.historial_estado_entrega | 5 | fecha_hora | timestamp with time zone | NO | now()
+BajoCero.historial_estado_entrega | 6 | empleado_id | integer(32,0) | YES | 
+BajoCero.historial_estado_entrega | 7 | observacion | text | YES | 
+BajoCero.historial_estado_pedido | 1 | historial_id | bigint(64,0) | NO | 
+BajoCero.historial_estado_pedido | 2 | pedido_cliente_id | integer(32,0) | NO | 
+BajoCero.historial_estado_pedido | 3 | estado_anterior | character varying(20) | YES | 
+BajoCero.historial_estado_pedido | 4 | estado_nuevo | character varying(20) | NO | 
+BajoCero.historial_estado_pedido | 5 | fecha_hora | timestamp with time zone | NO | now()
+BajoCero.historial_estado_pedido | 6 | empleado_id | integer(32,0) | YES | 
+BajoCero.historial_estado_pedido | 7 | cliente_id | integer(32,0) | YES | 
+BajoCero.insumo | 1 | insumo_id | integer(32,0) | NO | 
+BajoCero.insumo | 2 | nombre | character varying(100) | NO | 
+BajoCero.insumo | 3 | descripcion | text | YES | 
+BajoCero.insumo | 4 | imagen_url | character varying(255) | YES | 
+BajoCero.insumo | 5 | unidad_medida | character varying(20) | NO | 
+BajoCero.insumo | 6 | nivel_minimo | numeric(12,4) | NO | 0
+BajoCero.insumo | 7 | costo_promedio | numeric(12,4) | NO | 0
+BajoCero.insumo | 8 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.insumo_almacenamiento | 1 | insumo_id | integer(32,0) | NO | 
+BajoCero.insumo_almacenamiento | 2 | almacenamiento_id | integer(32,0) | NO | 
+BajoCero.insumo_almacenamiento | 3 | cantidad_actual | numeric(12,4) | NO | 0
+BajoCero.insumo_almacenamiento | 4 | fecha_ultima_actualizacion | timestamp with time zone | NO | now()
+BajoCero.intento_entrega | 1 | entrega_id | integer(32,0) | NO | 
+BajoCero.intento_entrega | 2 | numero_intento | integer(32,0) | NO | 
+BajoCero.intento_entrega | 3 | fecha_hora | timestamp with time zone | NO | now()
+BajoCero.intento_entrega | 4 | resultado | character varying(10) | NO | 
+BajoCero.intento_entrega | 5 | motivo_fallo | text | YES | 
+BajoCero.intento_entrega | 6 | repartidor_id | integer(32,0) | NO | 
+BajoCero.lote | 1 | lote_id | integer(32,0) | NO | 
+BajoCero.lote | 2 | orden_id | integer(32,0) | NO | 
+BajoCero.lote | 3 | codigo_lote | character varying(30) | NO | 
+BajoCero.lote | 4 | fecha_elaboracion | date | NO | 
+BajoCero.lote | 5 | fecha_vencimiento | date | YES | 
+BajoCero.lote | 6 | cantidad_aprobada | integer(32,0) | NO | 0
+BajoCero.lote | 7 | cantidad_rechazada | integer(32,0) | NO | 0
+BajoCero.lote | 8 | costo_unitario | numeric(12,4) | YES | 
+BajoCero.lote | 9 | estado | character varying(15) | NO | 'disponible'::character varying
+BajoCero.movimiento_inventario | 1 | movimiento_id | bigint(64,0) | NO | 
+BajoCero.movimiento_inventario | 2 | tipo | character varying(15) | NO | 
+BajoCero.movimiento_inventario | 3 | fecha_hora | timestamp with time zone | NO | now()
+BajoCero.movimiento_inventario | 4 | insumo_id | integer(32,0) | YES | 
+BajoCero.movimiento_inventario | 5 | lote_id | integer(32,0) | YES | 
+BajoCero.movimiento_inventario | 6 | formato_id | integer(32,0) | YES | 
+BajoCero.movimiento_inventario | 7 | almacenamiento_origen_id | integer(32,0) | YES | 
+BajoCero.movimiento_inventario | 8 | almacenamiento_destino_id | integer(32,0) | YES | 
+BajoCero.movimiento_inventario | 9 | cantidad | numeric(12,4) | NO | 
+BajoCero.movimiento_inventario | 10 | motivo | text | YES | 
+BajoCero.movimiento_inventario | 11 | empleado_id | integer(32,0) | YES | 
+BajoCero.movimiento_inventario | 12 | operacion_origen | character varying(40) | YES | 
+BajoCero.movimiento_inventario | 13 | operacion_origen_id | bigint(64,0) | YES | 
+BajoCero.notificacion_cliente | 1 | notificacion_id | bigint(64,0) | NO | 
+BajoCero.notificacion_cliente | 2 | cliente_id | integer(32,0) | NO | 
+BajoCero.notificacion_cliente | 3 | pedido_cliente_id | integer(32,0) | YES | 
+BajoCero.notificacion_cliente | 4 | tipo | character varying(30) | NO | 
+BajoCero.notificacion_cliente | 5 | fecha_hora | timestamp with time zone | NO | now()
+BajoCero.notificacion_cliente | 6 | resultado | character varying(10) | NO | 
+BajoCero.notificacion_cliente | 7 | intentos | integer(32,0) | NO | 1
+BajoCero.orden_produccion | 1 | orden_id | integer(32,0) | NO | 
+BajoCero.orden_produccion | 2 | producto_id | integer(32,0) | NO | 
+BajoCero.orden_produccion | 3 | empleado_id | integer(32,0) | NO | 
+BajoCero.orden_produccion | 4 | fecha_creacion | timestamp with time zone | NO | now()
+BajoCero.orden_produccion | 5 | fecha_inicio | timestamp with time zone | YES | 
+BajoCero.orden_produccion | 6 | fecha_finalizacion | timestamp with time zone | YES | 
+BajoCero.orden_produccion | 7 | cantidad_planificada | integer(32,0) | NO | 
+BajoCero.orden_produccion | 8 | estado | character varying(20) | NO | 'planificada'::character varying
+BajoCero.orden_produccion | 9 | observaciones | text | YES | 
+BajoCero.pago | 1 | pago_id | integer(32,0) | NO | 
+BajoCero.pago | 2 | venta_id | integer(32,0) | NO | 
+BajoCero.pago | 3 | fecha | timestamp with time zone | NO | now()
+BajoCero.pago | 4 | importe | numeric(12,2) | NO | 
+BajoCero.pago | 5 | medio | character varying(10) | NO | 
+BajoCero.pago | 6 | estado | character varying(20) | NO | 'confirmado'::character varying
+BajoCero.pago | 7 | empleado_id | integer(32,0) | NO | 
+BajoCero.pago | 8 | motivo_rechazo | text | YES | 
+BajoCero.pago | 9 | empleado_revisor_id | integer(32,0) | YES | 
+BajoCero.pago | 10 | fecha_revision | timestamp with time zone | YES | 
+BajoCero.pago_cargo | 1 | pago_cargo_id | integer(32,0) | NO | 
+BajoCero.pago_cargo | 2 | cargo_id | integer(32,0) | NO | 
+BajoCero.pago_cargo | 3 | importe | numeric(10,2) | NO | 
+BajoCero.pago_cargo | 4 | fecha | timestamp with time zone | NO | now()
+BajoCero.pago_cargo | 5 | medio | character varying(10) | NO | 
+BajoCero.pago_cargo | 6 | empleado_id | integer(32,0) | NO | 
+BajoCero.pedido_cliente | 1 | pedido_cliente_id | integer(32,0) | NO | 
+BajoCero.pedido_cliente | 2 | cliente_id | integer(32,0) | NO | 
+BajoCero.pedido_cliente | 3 | fecha_pedido | timestamp with time zone | NO | now()
+BajoCero.pedido_cliente | 4 | modalidad | character varying(10) | NO | 
+BajoCero.pedido_cliente | 5 | direccion_id | integer(32,0) | YES | 
+BajoCero.pedido_cliente | 6 | destino_direccion | text | YES | 
+BajoCero.pedido_cliente | 7 | destino_latitud | numeric(10,7) | YES | 
+BajoCero.pedido_cliente | 8 | destino_longitud | numeric(10,7) | YES | 
+BajoCero.pedido_cliente | 9 | tarifa_id | integer(32,0) | YES | 
+BajoCero.pedido_cliente | 10 | costo_envio | numeric(10,2) | NO | 0
+BajoCero.pedido_cliente | 11 | estado | character varying(20) | NO | 'confirmado'::character varying
+BajoCero.pedido_cliente | 12 | motivo_cancelacion | text | YES | 
+BajoCero.pedido_cliente | 13 | empleado_cancela_id | integer(32,0) | YES | 
+BajoCero.pedido_cliente | 14 | fecha_cancelacion | timestamp with time zone | YES | 
+BajoCero.pedido_cliente | 15 | observaciones | text | YES | 
+BajoCero.pedido_insumo | 1 | pedido_id | integer(32,0) | NO | 
+BajoCero.pedido_insumo | 2 | proveedor_id | integer(32,0) | NO | 
+BajoCero.pedido_insumo | 3 | empleado_id | integer(32,0) | NO | 
+BajoCero.pedido_insumo | 4 | fecha_pedido | date | NO | CURRENT_DATE
+BajoCero.pedido_insumo | 5 | estado | character varying(20) | NO | 'pendiente'::character varying
+BajoCero.pedido_insumo | 6 | fecha_recepcion_esperada | date | YES | 
+BajoCero.pedido_insumo | 7 | observaciones | text | YES | 
+BajoCero.perdida_produccion | 1 | perdida_id | integer(32,0) | NO | 
+BajoCero.perdida_produccion | 2 | lote_id | integer(32,0) | NO | 
+BajoCero.perdida_produccion | 3 | motivo | character varying(255) | NO | 
+BajoCero.perdida_produccion | 4 | cantidad | integer(32,0) | NO | 
+BajoCero.permiso | 1 | permiso_id | integer(32,0) | NO | 
+BajoCero.permiso | 2 | codigo | character varying(80) | NO | 
+BajoCero.permiso | 3 | descripcion | text | YES | 
+BajoCero.prestamo_activo | 1 | prestamo_id | integer(32,0) | NO | 
+BajoCero.prestamo_activo | 2 | cliente_id | integer(32,0) | NO | 
+BajoCero.prestamo_activo | 3 | tipo_activo_id | integer(32,0) | NO | 
+BajoCero.prestamo_activo | 4 | cantidad | integer(32,0) | NO | 
+BajoCero.prestamo_activo | 5 | fecha_entrega | date | NO | CURRENT_DATE
+BajoCero.prestamo_activo | 6 | plazo_devolucion | date | YES | 
+BajoCero.prestamo_activo | 7 | entrega_id | integer(32,0) | YES | 
+BajoCero.prestamo_activo | 8 | empleado_id | integer(32,0) | NO | 
+BajoCero.prestamo_activo | 9 | estado | character varying(15) | NO | 'vigente'::character varying
+BajoCero.producto | 1 | producto_id | integer(32,0) | NO | 
+BajoCero.producto | 2 | nombre | character varying(100) | NO | 
+BajoCero.producto | 3 | descripcion | text | YES | 
+BajoCero.producto | 4 | categoria | character varying(50) | NO | 
+BajoCero.producto | 5 | presentacion | character varying(50) | NO | 
+BajoCero.producto | 6 | unidad_venta | character varying(30) | NO | 
+BajoCero.producto | 7 | peso_unitario | numeric(10,3) | NO | 
+BajoCero.producto | 8 | precio | numeric(10,2) | NO | 
+BajoCero.producto | 9 | imagen_url | character varying(255) | YES | 
+BajoCero.producto | 10 | nivel_minimo | integer(32,0) | NO | 0
+BajoCero.producto | 11 | sujeto_vencimiento | boolean | NO | false
+BajoCero.producto | 12 | plazo_alerta_vencimiento | integer(32,0) | YES | 
+BajoCero.producto | 13 | es_retornable | boolean | NO | false
+BajoCero.producto | 14 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.promocion | 1 | promocion_id | integer(32,0) | NO | 
+BajoCero.promocion | 2 | nombre | character varying(100) | NO | 
+BajoCero.promocion | 3 | descripcion | text | YES | 
+BajoCero.promocion | 4 | tipo_descuento | character varying(15) | NO | 
+BajoCero.promocion | 5 | valor_descuento | numeric(10,2) | NO | 
+BajoCero.promocion | 6 | condiciones | text | YES | 
+BajoCero.promocion | 7 | fecha_inicio | date | NO | 
+BajoCero.promocion | 8 | fecha_fin | date | NO | 
+BajoCero.promocion | 9 | combinable | boolean | NO | false
+BajoCero.promocion | 10 | estado | character varying(10) | NO | 'activa'::character varying
+BajoCero.promocion_producto | 1 | promocion_id | integer(32,0) | NO | 
+BajoCero.promocion_producto | 2 | producto_id | integer(32,0) | NO | 
+BajoCero.proveedor | 1 | proveedor_id | integer(32,0) | NO | 
+BajoCero.proveedor | 2 | razon_social | character varying(150) | NO | 
+BajoCero.proveedor | 3 | nit | character varying(30) | NO | 
+BajoCero.proveedor | 4 | direccion | character varying(255) | YES | 
+BajoCero.proveedor | 5 | nombre_contacto | character varying(100) | YES | 
+BajoCero.proveedor | 6 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.proveedor | 7 | correo | character varying(120) | YES | 
+BajoCero.proveedor | 8 | fecha_registro | date | YES | CURRENT_DATE
+BajoCero.recepcion_pedido | 1 | recepcion_id | integer(32,0) | NO | 
+BajoCero.recepcion_pedido | 2 | pedido_id | integer(32,0) | NO | 
+BajoCero.recepcion_pedido | 3 | empleado_id | integer(32,0) | NO | 
+BajoCero.recepcion_pedido | 4 | fecha_recepcion | timestamp with time zone | NO | now()
+BajoCero.recepcion_pedido | 5 | observaciones | text | YES | 
+BajoCero.receta_producto | 1 | producto_id | integer(32,0) | NO | 
+BajoCero.receta_producto | 2 | insumo_id | integer(32,0) | NO | 
+BajoCero.receta_producto | 3 | cantidad_por_unidad | numeric(10,4) | NO | 
+BajoCero.recorrido | 1 | recorrido_id | integer(32,0) | NO | 
+BajoCero.recorrido | 2 | asignacion_id | integer(32,0) | NO | 
+BajoCero.recorrido | 3 | fecha | date | NO | CURRENT_DATE
+BajoCero.recorrido | 4 | punto_salida | character varying(255) | NO | 
+BajoCero.recorrido | 5 | distancia_estimada | numeric(10,2) | YES | 
+BajoCero.recorrido | 6 | estado | character varying(12) | NO | 'planificado'::character varying
+BajoCero.recorrido | 7 | fecha_cierre | timestamp with time zone | YES | 
+BajoCero.recorrido | 8 | empleado_cierre_id | integer(32,0) | YES | 
+BajoCero.reembolso | 1 | reembolso_id | integer(32,0) | NO | 
+BajoCero.reembolso | 2 | pago_id | integer(32,0) | NO | 
+BajoCero.reembolso | 3 | pedido_cliente_id | integer(32,0) | NO | 
+BajoCero.reembolso | 4 | importe | numeric(12,2) | NO | 
+BajoCero.reembolso | 5 | medio | character varying(10) | NO | 
+BajoCero.reembolso | 6 | estado | character varying(12) | NO | 'pendiente'::character varying
+BajoCero.reembolso | 7 | fecha | timestamp with time zone | NO | now()
+BajoCero.reembolso | 8 | empleado_id | integer(32,0) | NO | 
+BajoCero.repartidor | 1 | repartidor_id | integer(32,0) | NO | 
+BajoCero.repartidor | 2 | empleado_id | integer(32,0) | NO | 
+BajoCero.repartidor | 3 | licencia | character varying(30) | YES | 
+BajoCero.repartidor | 4 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.reserva_stock | 1 | pedido_cliente_id | integer(32,0) | NO | 
+BajoCero.reserva_stock | 2 | lote_id | integer(32,0) | NO | 
+BajoCero.reserva_stock | 3 | formato_id | integer(32,0) | NO | 
+BajoCero.reserva_stock | 4 | almacenamiento_id | integer(32,0) | NO | 
+BajoCero.reserva_stock | 5 | cantidad_paquetes | integer(32,0) | NO | 
+BajoCero.reserva_stock | 6 | estado | character varying(12) | NO | 'activa'::character varying
+BajoCero.reserva_stock | 7 | fecha_reserva | timestamp with time zone | NO | now()
+BajoCero.resolucion_entrega_fallida | 1 | resolucion_id | integer(32,0) | NO | 
+BajoCero.resolucion_entrega_fallida | 2 | entrega_id | integer(32,0) | NO | 
+BajoCero.resolucion_entrega_fallida | 3 | numero_intento | integer(32,0) | NO | 
+BajoCero.resolucion_entrega_fallida | 4 | decision | character varying(12) | NO | 
+BajoCero.resolucion_entrega_fallida | 5 | fecha | timestamp with time zone | NO | now()
+BajoCero.resolucion_entrega_fallida | 6 | empleado_id | integer(32,0) | NO | 
+BajoCero.rol | 1 | rol_id | integer(32,0) | NO | 
+BajoCero.rol | 2 | nombre | character varying(60) | NO | 
+BajoCero.rol | 3 | descripcion | text | YES | 
+BajoCero.rol | 4 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.rol_permiso | 1 | rol_id | integer(32,0) | NO | 
+BajoCero.rol_permiso | 2 | permiso_id | integer(32,0) | NO | 
+BajoCero.stock_lote | 1 | lote_id | integer(32,0) | NO | 
+BajoCero.stock_lote | 2 | formato_id | integer(32,0) | NO | 
+BajoCero.stock_lote | 3 | almacenamiento_id | integer(32,0) | NO | 
+BajoCero.stock_lote | 4 | cantidad_fisica | integer(32,0) | NO | 0
+BajoCero.stock_lote | 5 | cantidad_reservada | integer(32,0) | NO | 0
+BajoCero.stock_lote | 6 | cantidad_no_apta | integer(32,0) | NO | 0
+BajoCero.stock_lote | 7 | fecha_ultima_actualizacion | timestamp with time zone | NO | now()
+BajoCero.tarifa_envio | 1 | tarifa_id | integer(32,0) | NO | 
+BajoCero.tarifa_envio | 2 | zona_id | integer(32,0) | NO | 
+BajoCero.tarifa_envio | 3 | costo | numeric(10,2) | NO | 
+BajoCero.tarifa_envio | 4 | fecha_inicio | date | NO | CURRENT_DATE
+BajoCero.tarifa_envio | 5 | fecha_fin | date | YES | 
+BajoCero.tarifa_envio | 6 | estado | character varying(10) | NO | 'activa'::character varying
+BajoCero.telefono_proveedor | 1 | proveedor_id | integer(32,0) | NO | 
+BajoCero.telefono_proveedor | 2 | telefono | character varying(30) | NO | 
+BajoCero.tipo_activo | 1 | tipo_activo_id | integer(32,0) | NO | 
+BajoCero.tipo_activo | 2 | nombre | character varying(50) | NO | 
+BajoCero.tipo_activo | 3 | valor_reposicion | numeric(10,2) | NO | 
+BajoCero.tipo_activo | 4 | estado | character varying(10) | NO | 'activo'::character varying
+BajoCero.vehiculo | 1 | vehiculo_id | integer(32,0) | NO | 
+BajoCero.vehiculo | 2 | placa | character varying(15) | NO | 
+BajoCero.vehiculo | 3 | marca | character varying(50) | NO | 
+BajoCero.vehiculo | 4 | modelo | character varying(50) | NO | 
+BajoCero.vehiculo | 5 | capacidad_carga | numeric(10,2) | NO | 
+BajoCero.vehiculo | 6 | estado_operativo | character varying(15) | NO | 'operativo'::character varying
+BajoCero.vehiculo | 7 | vencimiento_soat | date | NO | 
+BajoCero.venta | 1 | venta_id | integer(32,0) | NO | 
+BajoCero.venta | 2 | cliente_id | integer(32,0) | NO | 
+BajoCero.venta | 3 | pedido_cliente_id | integer(32,0) | YES | 
+BajoCero.venta | 4 | tipo | character varying(10) | NO | 
+BajoCero.venta | 5 | fecha | timestamp with time zone | NO | now()
+BajoCero.venta | 6 | subtotal | numeric(12,2) | NO | 0
+BajoCero.venta | 7 | descuento_total | numeric(12,2) | NO | 0
+BajoCero.venta | 8 | costo_envio | numeric(10,2) | NO | 0
+BajoCero.venta | 9 | total | numeric(12,2) | NO | 0
+BajoCero.venta | 10 | estado | character varying(12) | NO | 'pendiente'::character varying
+BajoCero.venta | 11 | estado_pago | character varying(10) | NO | 'pendiente'::character varying
+BajoCero.venta | 12 | empleado_id | integer(32,0) | YES | 
+BajoCero.venta | 13 | fecha_vencimiento_pago | date | YES | 
+BajoCero.venta_promocion | 1 | venta_id | integer(32,0) | NO | 
+BajoCero.venta_promocion | 2 | promocion_id | integer(32,0) | NO | 
+BajoCero.venta_promocion | 3 | descuento_aplicado | numeric(10,2) | NO | 
+BajoCero.venta_promocion | 4 | condiciones_aplicadas | text | YES | 
+BajoCero.zona_cobertura | 1 | zona_id | integer(32,0) | NO | 
+BajoCero.zona_cobertura | 2 | nombre | character varying(100) | NO | 
+BajoCero.zona_cobertura | 3 | descripcion | text | YES | 
+BajoCero.zona_cobertura | 4 | limites | text | NO | 
+BajoCero.zona_cobertura | 5 | estado | character varying(10) | NO | 'activa'::character varying
+BajoCero.zona_repartidor | 1 | zona_id | integer(32,0) | NO | 
+BajoCero.zona_repartidor | 2 | repartidor_id | integer(32,0) | NO | 
+BajoCero.zona_repartidor | 3 | fecha_inicio | date | NO | CURRENT_DATE
+BajoCero.zona_repartidor | 4 | fecha_fin | date | YES | 
+
+### PRIMARY KEYS / FOREIGN KEYS / UNIQUE / CHECK
+BajoCero.ajuste_inventario | CHECK | ajuste_inventario_ajuste_id_not_null |  | BajoCero.ajuste_inventario | ajuste_id
+BajoCero.ajuste_inventario | CHECK | ajuste_inventario_cantidad_anterior_not_null |  | BajoCero.ajuste_inventario | cantidad_anterior
+BajoCero.ajuste_inventario | CHECK | ajuste_inventario_cantidad_resultante_not_null |  | BajoCero.ajuste_inventario | cantidad_resultante
+BajoCero.ajuste_inventario | CHECK | ajuste_inventario_empleado_id_not_null |  | BajoCero.ajuste_inventario | empleado_id
+BajoCero.ajuste_inventario | CHECK | ajuste_inventario_fecha_hora_not_null |  | BajoCero.ajuste_inventario | fecha_hora
+BajoCero.ajuste_inventario | CHECK | ajuste_inventario_motivo_not_null |  | BajoCero.ajuste_inventario | motivo
+BajoCero.ajuste_inventario | CHECK | ajuste_inventario_movimiento_id_not_null |  | BajoCero.ajuste_inventario | movimiento_id
+BajoCero.ajuste_inventario | FOREIGN KEY | ajuste_inventario_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.ajuste_inventario | FOREIGN KEY | ajuste_inventario_id_movimiento_fkey | movimiento_id | BajoCero.movimiento_inventario | movimiento_id
+BajoCero.ajuste_inventario | PRIMARY KEY | ajuste_inventario_pkey | ajuste_id | BajoCero.ajuste_inventario | ajuste_id
+BajoCero.ajuste_inventario | UNIQUE | ajuste_inventario_id_movimiento_key | movimiento_id | BajoCero.ajuste_inventario | movimiento_id
+BajoCero.alerta | CHECK | alerta_alerta_id_not_null |  | BajoCero.alerta | alerta_id
+BajoCero.alerta | CHECK | alerta_estado_not_null |  | BajoCero.alerta | estado
+BajoCero.alerta | CHECK | alerta_fecha_generacion_not_null |  | BajoCero.alerta | fecha_generacion
+BajoCero.alerta | CHECK | alerta_referencia_id_not_null |  | BajoCero.alerta | referencia_id
+BajoCero.alerta | CHECK | alerta_referencia_tabla_not_null |  | BajoCero.alerta | referencia_tabla
+BajoCero.alerta | CHECK | alerta_tipo_not_null |  | BajoCero.alerta | tipo
+BajoCero.alerta | FOREIGN KEY | alerta_id_empleado_atiende_fkey | empleado_atiende_id | BajoCero.empleado | empleado_id
+BajoCero.alerta | PRIMARY KEY | alerta_pkey | alerta_id | BajoCero.alerta | alerta_id
+BajoCero.almacenamiento | CHECK | almacenamiento_almacenamiento_id_not_null |  | BajoCero.almacenamiento | almacenamiento_id
+BajoCero.almacenamiento | CHECK | almacenamiento_estado_not_null |  | BajoCero.almacenamiento | estado
+BajoCero.almacenamiento | CHECK | almacenamiento_nombre_not_null |  | BajoCero.almacenamiento | nombre
+BajoCero.almacenamiento | CHECK | almacenamiento_tipo_no_vehiculo |  | BajoCero.almacenamiento | tipo
+BajoCero.almacenamiento | CHECK | almacenamiento_tipo_not_null |  | BajoCero.almacenamiento | tipo
+BajoCero.almacenamiento | PRIMARY KEY | almacenamiento_pkey | almacenamiento_id | BajoCero.almacenamiento | almacenamiento_id
+BajoCero.asignacion_rol | CHECK | asignacion_rol_empleado_id_not_null |  | BajoCero.asignacion_rol | empleado_id
+BajoCero.asignacion_rol | CHECK | asignacion_rol_fecha_inicio_not_null |  | BajoCero.asignacion_rol | fecha_inicio
+BajoCero.asignacion_rol | CHECK | asignacion_rol_rol_id_not_null |  | BajoCero.asignacion_rol | rol_id
+BajoCero.asignacion_rol | FOREIGN KEY | asignacion_rol_id_asignado_por_fkey | asignado_por_id | BajoCero.empleado | empleado_id
+BajoCero.asignacion_rol | FOREIGN KEY | asignacion_rol_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.asignacion_rol | FOREIGN KEY | asignacion_rol_id_rol_fkey | rol_id | BajoCero.rol | rol_id
+BajoCero.asignacion_rol | PRIMARY KEY | asignacion_rol_pkey | empleado_id,empleado_id,empleado_id,rol_id,rol_id,rol_id,fecha_inicio,fecha_inicio,fecha_inicio | BajoCero.asignacion_rol | empleado_id,rol_id,fecha_inicio,fecha_inicio,empleado_id,rol_id,fecha_inicio,rol_id,empleado_id
+BajoCero.asignacion_vehiculo | CHECK | asignacion_vehiculo_asignacion_id_not_null |  | BajoCero.asignacion_vehiculo | asignacion_id
+BajoCero.asignacion_vehiculo | CHECK | asignacion_vehiculo_fecha_inicio_not_null |  | BajoCero.asignacion_vehiculo | fecha_inicio
+BajoCero.asignacion_vehiculo | CHECK | asignacion_vehiculo_repartidor_id_not_null |  | BajoCero.asignacion_vehiculo | repartidor_id
+BajoCero.asignacion_vehiculo | CHECK | asignacion_vehiculo_vehiculo_id_not_null |  | BajoCero.asignacion_vehiculo | vehiculo_id
+BajoCero.asignacion_vehiculo | FOREIGN KEY | asignacion_vehiculo_id_repartidor_fkey | repartidor_id | BajoCero.repartidor | repartidor_id
+BajoCero.asignacion_vehiculo | FOREIGN KEY | asignacion_vehiculo_id_vehiculo_fkey | vehiculo_id | BajoCero.vehiculo | vehiculo_id
+BajoCero.asignacion_vehiculo | PRIMARY KEY | asignacion_vehiculo_pkey | asignacion_id | BajoCero.asignacion_vehiculo | asignacion_id
+BajoCero.auditoria | CHECK | auditoria_actor_check |  | BajoCero.auditoria | cliente_id,empleado_id
+BajoCero.auditoria | CHECK | auditoria_auditoria_id_not_null |  | BajoCero.auditoria | auditoria_id
+BajoCero.auditoria | CHECK | auditoria_entidad_not_null |  | BajoCero.auditoria | entidad
+BajoCero.auditoria | CHECK | auditoria_fecha_hora_not_null |  | BajoCero.auditoria | fecha_hora
+BajoCero.auditoria | CHECK | auditoria_operacion_not_null |  | BajoCero.auditoria | operacion
+BajoCero.auditoria | CHECK | auditoria_registro_id_not_null |  | BajoCero.auditoria | registro_id
+BajoCero.auditoria | FOREIGN KEY | auditoria_id_cliente_fkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.auditoria | FOREIGN KEY | auditoria_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.auditoria | PRIMARY KEY | auditoria_pkey | auditoria_id | BajoCero.auditoria | auditoria_id
+BajoCero.carga_recorrido | CHECK | carga_recorrido_cantidad_cargada_not_null |  | BajoCero.carga_recorrido | cantidad_cargada
+BajoCero.carga_recorrido | CHECK | carga_recorrido_cantidad_entregada_not_null |  | BajoCero.carga_recorrido | cantidad_entregada
+BajoCero.carga_recorrido | CHECK | carga_recorrido_cantidad_perdida_not_null |  | BajoCero.carga_recorrido | cantidad_perdida
+BajoCero.carga_recorrido | CHECK | carga_recorrido_cantidad_retornada_not_null |  | BajoCero.carga_recorrido | cantidad_retornada
+BajoCero.carga_recorrido | CHECK | carga_recorrido_formato_id_not_null |  | BajoCero.carga_recorrido | formato_id
+BajoCero.carga_recorrido | CHECK | carga_recorrido_lote_id_not_null |  | BajoCero.carga_recorrido | lote_id
+BajoCero.carga_recorrido | CHECK | carga_recorrido_recorrido_id_not_null |  | BajoCero.carga_recorrido | recorrido_id
+BajoCero.carga_recorrido | FOREIGN KEY | carga_recorrido_id_formato_fkey | formato_id | BajoCero.formato_paquete | formato_id
+BajoCero.carga_recorrido | FOREIGN KEY | carga_recorrido_id_lote_fkey | lote_id | BajoCero.lote | lote_id
+BajoCero.carga_recorrido | FOREIGN KEY | carga_recorrido_id_recorrido_fkey | recorrido_id | BajoCero.recorrido | recorrido_id
+BajoCero.carga_recorrido | PRIMARY KEY | carga_recorrido_pkey | recorrido_id,recorrido_id,recorrido_id,lote_id,lote_id,lote_id,formato_id,formato_id,formato_id | BajoCero.carga_recorrido | lote_id,recorrido_id,formato_id,recorrido_id,lote_id,formato_id,recorrido_id,formato_id,lote_id
+BajoCero.cargo_reposicion | CHECK | cargo_reposicion_cantidad_not_null |  | BajoCero.cargo_reposicion | cantidad
+BajoCero.cargo_reposicion | CHECK | cargo_reposicion_cargo_id_not_null |  | BajoCero.cargo_reposicion | cargo_id
+BajoCero.cargo_reposicion | CHECK | cargo_reposicion_empleado_confirma_id_not_null |  | BajoCero.cargo_reposicion | empleado_confirma_id
+BajoCero.cargo_reposicion | CHECK | cargo_reposicion_estado_not_null |  | BajoCero.cargo_reposicion | estado
+BajoCero.cargo_reposicion | CHECK | cargo_reposicion_fecha_not_null |  | BajoCero.cargo_reposicion | fecha
+BajoCero.cargo_reposicion | CHECK | cargo_reposicion_importe_not_null |  | BajoCero.cargo_reposicion | importe
+BajoCero.cargo_reposicion | CHECK | cargo_reposicion_prestamo_id_not_null |  | BajoCero.cargo_reposicion | prestamo_id
+BajoCero.cargo_reposicion | FOREIGN KEY | cargo_reposicion_id_empleado_confirma_fkey | empleado_confirma_id | BajoCero.empleado | empleado_id
+BajoCero.cargo_reposicion | FOREIGN KEY | cargo_reposicion_id_prestamo_fkey | prestamo_id | BajoCero.prestamo_activo | prestamo_id
+BajoCero.cargo_reposicion | PRIMARY KEY | cargo_reposicion_pkey | cargo_id | BajoCero.cargo_reposicion | cargo_id
+BajoCero.cliente | CHECK | cliente_cliente_id_not_null |  | BajoCero.cliente | cliente_id
+BajoCero.cliente | CHECK | cliente_estado_not_null |  | BajoCero.cliente | estado
+BajoCero.cliente | CHECK | cliente_fecha_registro_not_null |  | BajoCero.cliente | fecha_registro
+BajoCero.cliente | CHECK | cliente_preferido_canal_not_null |  | BajoCero.cliente | preferido_canal
+BajoCero.cliente | CHECK | cliente_razon_social_not_null |  | BajoCero.cliente | razon_social
+BajoCero.cliente | CHECK | cliente_tipo_identificacion_check |  | BajoCero.cliente | nit,tipo,ci
+BajoCero.cliente | CHECK | cliente_tipo_not_null |  | BajoCero.cliente | tipo
+BajoCero.cliente | FOREIGN KEY | cliente_id_cuenta_cliente_fkey | cuenta_cliente_id | BajoCero.cuenta_cliente | cuenta_cliente_id
+BajoCero.cliente | PRIMARY KEY | cliente_pkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.cliente | UNIQUE | cliente_ci_key | ci | BajoCero.cliente | ci
+BajoCero.cliente | UNIQUE | cliente_id_cuenta_cliente_key | cuenta_cliente_id | BajoCero.cliente | cuenta_cliente_id
+BajoCero.cliente | UNIQUE | cliente_nit_key | nit | BajoCero.cliente | nit
+BajoCero.comprobante_pago | CHECK | comprobante_pago_actor_check |  | BajoCero.comprobante_pago | cliente_id,empleado_id
+BajoCero.comprobante_pago | CHECK | comprobante_pago_comprobante_pago_id_not_null |  | BajoCero.comprobante_pago | comprobante_pago_id
+BajoCero.comprobante_pago | CHECK | comprobante_pago_fecha_adjunto_not_null |  | BajoCero.comprobante_pago | fecha_adjunto
+BajoCero.comprobante_pago | CHECK | comprobante_pago_imagen_url_not_null |  | BajoCero.comprobante_pago | imagen_url
+BajoCero.comprobante_pago | CHECK | comprobante_pago_pago_id_not_null |  | BajoCero.comprobante_pago | pago_id
+BajoCero.comprobante_pago | FOREIGN KEY | comprobante_pago_id_cliente_fkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.comprobante_pago | FOREIGN KEY | comprobante_pago_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.comprobante_pago | FOREIGN KEY | comprobante_pago_id_pago_fkey | pago_id | BajoCero.pago | pago_id
+BajoCero.comprobante_pago | PRIMARY KEY | comprobante_pago_pkey | comprobante_pago_id | BajoCero.comprobante_pago | comprobante_pago_id
+BajoCero.consumo_insumo | CHECK | consumo_insumo_cantidad_prevista_not_null |  | BajoCero.consumo_insumo | cantidad_prevista
+BajoCero.consumo_insumo | CHECK | consumo_insumo_insumo_id_not_null |  | BajoCero.consumo_insumo | insumo_id
+BajoCero.consumo_insumo | CHECK | consumo_insumo_orden_id_not_null |  | BajoCero.consumo_insumo | orden_id
+BajoCero.consumo_insumo | FOREIGN KEY | consumo_insumo_id_insumo_fkey | insumo_id | BajoCero.insumo | insumo_id
+BajoCero.consumo_insumo | FOREIGN KEY | consumo_insumo_id_orden_fkey | orden_id | BajoCero.orden_produccion | orden_id
+BajoCero.consumo_insumo | PRIMARY KEY | consumo_insumo_pkey | orden_id,orden_id,insumo_id,insumo_id | BajoCero.consumo_insumo | orden_id,insumo_id,insumo_id,orden_id
+BajoCero.credito_cliente | CHECK | credito_cliente_cliente_id_not_null |  | BajoCero.credito_cliente | cliente_id
+BajoCero.credito_cliente | CHECK | credito_cliente_credito_id_not_null |  | BajoCero.credito_cliente | credito_id
+BajoCero.credito_cliente | CHECK | credito_cliente_empleado_autoriza_id_not_null |  | BajoCero.credito_cliente | empleado_autoriza_id
+BajoCero.credito_cliente | CHECK | credito_cliente_estado_not_null |  | BajoCero.credito_cliente | estado
+BajoCero.credito_cliente | CHECK | credito_cliente_fecha_inicio_not_null |  | BajoCero.credito_cliente | fecha_inicio
+BajoCero.credito_cliente | FOREIGN KEY | credito_cliente_id_cliente_fkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.credito_cliente | FOREIGN KEY | credito_cliente_id_empleado_autoriza_fkey | empleado_autoriza_id | BajoCero.empleado | empleado_id
+BajoCero.credito_cliente | PRIMARY KEY | credito_cliente_pkey | credito_id | BajoCero.credito_cliente | credito_id
+BajoCero.cuenta_cliente | CHECK | cuenta_cliente_cuenta_cliente_id_not_null |  | BajoCero.cuenta_cliente | cuenta_cliente_id
+BajoCero.cuenta_cliente | CHECK | cuenta_cliente_estado_check |  | BajoCero.cuenta_cliente | estado
+BajoCero.cuenta_cliente | CHECK | cuenta_cliente_estado_not_null |  | BajoCero.cuenta_cliente | estado
+BajoCero.cuenta_cliente | CHECK | cuenta_cliente_fecha_creacion_not_null |  | BajoCero.cuenta_cliente | fecha_creacion
+BajoCero.cuenta_cliente | CHECK | cuenta_cliente_nombre_usuario_not_null |  | BajoCero.cuenta_cliente | nombre_usuario
+BajoCero.cuenta_cliente | CHECK | cuenta_cliente_verificado_correo_not_null |  | BajoCero.cuenta_cliente | verificado_correo
+BajoCero.cuenta_cliente | PRIMARY KEY | cuenta_cliente_pkey | cuenta_cliente_id | BajoCero.cuenta_cliente | cuenta_cliente_id
+BajoCero.cuenta_cliente | UNIQUE | cuenta_cliente_nombre_usuario_key | nombre_usuario | BajoCero.cuenta_cliente | nombre_usuario
+BajoCero.cuenta_empleado | CHECK | cuenta_empleado_contrasena_hash_not_null |  | BajoCero.cuenta_empleado | contrasena_hash
+BajoCero.cuenta_empleado | CHECK | cuenta_empleado_cuenta_empleado_id_not_null |  | BajoCero.cuenta_empleado | cuenta_empleado_id
+BajoCero.cuenta_empleado | CHECK | cuenta_empleado_estado_not_null |  | BajoCero.cuenta_empleado | estado
+BajoCero.cuenta_empleado | CHECK | cuenta_empleado_fecha_creacion_not_null |  | BajoCero.cuenta_empleado | fecha_creacion
+BajoCero.cuenta_empleado | CHECK | cuenta_empleado_nombre_usuario_not_null |  | BajoCero.cuenta_empleado | nombre_usuario
+BajoCero.cuenta_empleado | PRIMARY KEY | cuenta_empleado_pkey | cuenta_empleado_id | BajoCero.cuenta_empleado | cuenta_empleado_id
+BajoCero.cuenta_empleado | UNIQUE | cuenta_empleado_nombre_usuario_key | nombre_usuario | BajoCero.cuenta_empleado | nombre_usuario
+BajoCero.detalle_pedido | CHECK | detalle_pedido_cantidad_solicitada_not_null |  | BajoCero.detalle_pedido | cantidad_solicitada
+BajoCero.detalle_pedido | CHECK | detalle_pedido_costo_unitario_not_null |  | BajoCero.detalle_pedido | costo_unitario
+BajoCero.detalle_pedido | CHECK | detalle_pedido_insumo_id_not_null |  | BajoCero.detalle_pedido | insumo_id
+BajoCero.detalle_pedido | CHECK | detalle_pedido_pedido_id_not_null |  | BajoCero.detalle_pedido | pedido_id
+BajoCero.detalle_pedido | FOREIGN KEY | detalle_pedido_id_insumo_fkey | insumo_id | BajoCero.insumo | insumo_id
+BajoCero.detalle_pedido | FOREIGN KEY | detalle_pedido_id_pedido_fkey | pedido_id | BajoCero.pedido_insumo | pedido_id
+BajoCero.detalle_pedido | PRIMARY KEY | detalle_pedido_pkey | pedido_id,pedido_id,insumo_id,insumo_id | BajoCero.detalle_pedido | insumo_id,pedido_id,pedido_id,insumo_id
+BajoCero.detalle_pedido_cliente | CHECK | detalle_pedido_cliente_cantidad_paquetes_not_null |  | BajoCero.detalle_pedido_cliente | cantidad_paquetes
+BajoCero.detalle_pedido_cliente | CHECK | detalle_pedido_cliente_formato_id_not_null |  | BajoCero.detalle_pedido_cliente | formato_id
+BajoCero.detalle_pedido_cliente | CHECK | detalle_pedido_cliente_pedido_cliente_id_not_null |  | BajoCero.detalle_pedido_cliente | pedido_cliente_id
+BajoCero.detalle_pedido_cliente | CHECK | detalle_pedido_cliente_precio_unitario_pactado_not_null |  | BajoCero.detalle_pedido_cliente | precio_unitario_pactado
+BajoCero.detalle_pedido_cliente | CHECK | detalle_pedido_cliente_unidades_equivalentes_not_null |  | BajoCero.detalle_pedido_cliente | unidades_equivalentes
+BajoCero.detalle_pedido_cliente | FOREIGN KEY | detalle_pedido_cliente_id_formato_fkey | formato_id | BajoCero.formato_paquete | formato_id
+BajoCero.detalle_pedido_cliente | FOREIGN KEY | detalle_pedido_cliente_id_pedido_cliente_fkey | pedido_cliente_id | BajoCero.pedido_cliente | pedido_cliente_id
+BajoCero.detalle_pedido_cliente | PRIMARY KEY | detalle_pedido_cliente_pkey | pedido_cliente_id,pedido_cliente_id,formato_id,formato_id | BajoCero.detalle_pedido_cliente | formato_id,pedido_cliente_id,pedido_cliente_id,formato_id
+BajoCero.detalle_recepcion | CHECK | detalle_recepcion_almacenamiento_id_not_null |  | BajoCero.detalle_recepcion | almacenamiento_id
+BajoCero.detalle_recepcion | CHECK | detalle_recepcion_cantidad_recibida_not_null |  | BajoCero.detalle_recepcion | cantidad_recibida
+BajoCero.detalle_recepcion | CHECK | detalle_recepcion_insumo_id_not_null |  | BajoCero.detalle_recepcion | insumo_id
+BajoCero.detalle_recepcion | CHECK | detalle_recepcion_recepcion_id_not_null |  | BajoCero.detalle_recepcion | recepcion_id
+BajoCero.detalle_recepcion | FOREIGN KEY | detalle_recepcion_id_almacenamiento_fkey | almacenamiento_id | BajoCero.almacenamiento | almacenamiento_id
+BajoCero.detalle_recepcion | FOREIGN KEY | detalle_recepcion_id_insumo_fkey | insumo_id | BajoCero.insumo | insumo_id
+BajoCero.detalle_recepcion | FOREIGN KEY | detalle_recepcion_id_recepcion_fkey | recepcion_id | BajoCero.recepcion_pedido | recepcion_id
+BajoCero.detalle_recepcion | PRIMARY KEY | detalle_recepcion_pkey | recepcion_id,recepcion_id,insumo_id,insumo_id | BajoCero.detalle_recepcion | recepcion_id,insumo_id,recepcion_id,insumo_id
+BajoCero.detalle_venta | CHECK | detalle_venta_cantidad_paquetes_not_null |  | BajoCero.detalle_venta | cantidad_paquetes
+BajoCero.detalle_venta | CHECK | detalle_venta_descuento_linea_not_null |  | BajoCero.detalle_venta | descuento_linea
+BajoCero.detalle_venta | CHECK | detalle_venta_formato_id_not_null |  | BajoCero.detalle_venta | formato_id
+BajoCero.detalle_venta | CHECK | detalle_venta_lote_id_not_null |  | BajoCero.detalle_venta | lote_id
+BajoCero.detalle_venta | CHECK | detalle_venta_precio_unitario_cobrado_not_null |  | BajoCero.detalle_venta | precio_unitario_cobrado
+BajoCero.detalle_venta | CHECK | detalle_venta_unidades_equivalentes_not_null |  | BajoCero.detalle_venta | unidades_equivalentes
+BajoCero.detalle_venta | CHECK | detalle_venta_venta_id_not_null |  | BajoCero.detalle_venta | venta_id
+BajoCero.detalle_venta | FOREIGN KEY | detalle_venta_id_formato_fkey | formato_id | BajoCero.formato_paquete | formato_id
+BajoCero.detalle_venta | FOREIGN KEY | detalle_venta_id_lote_fkey | lote_id | BajoCero.lote | lote_id
+BajoCero.detalle_venta | FOREIGN KEY | detalle_venta_id_venta_fkey | venta_id | BajoCero.venta | venta_id
+BajoCero.detalle_venta | PRIMARY KEY | detalle_venta_pkey | venta_id,venta_id,venta_id,lote_id,lote_id,lote_id,formato_id,formato_id,formato_id | BajoCero.detalle_venta | venta_id,formato_id,lote_id,venta_id,lote_id,formato_id,formato_id,lote_id,venta_id
+BajoCero.devolucion_activo | CHECK | devolucion_activo_cantidad_not_null |  | BajoCero.devolucion_activo | cantidad
+BajoCero.devolucion_activo | CHECK | devolucion_activo_devolucion_id_not_null |  | BajoCero.devolucion_activo | devolucion_id
+BajoCero.devolucion_activo | CHECK | devolucion_activo_empleado_id_not_null |  | BajoCero.devolucion_activo | empleado_id
+BajoCero.devolucion_activo | CHECK | devolucion_activo_estado_activo_not_null |  | BajoCero.devolucion_activo | estado_activo
+BajoCero.devolucion_activo | CHECK | devolucion_activo_fecha_not_null |  | BajoCero.devolucion_activo | fecha
+BajoCero.devolucion_activo | CHECK | devolucion_activo_prestamo_id_not_null |  | BajoCero.devolucion_activo | prestamo_id
+BajoCero.devolucion_activo | FOREIGN KEY | devolucion_activo_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.devolucion_activo | FOREIGN KEY | devolucion_activo_id_entrega_fkey | entrega_id | BajoCero.entrega | entrega_id
+BajoCero.devolucion_activo | FOREIGN KEY | devolucion_activo_id_prestamo_fkey | prestamo_id | BajoCero.prestamo_activo | prestamo_id
+BajoCero.devolucion_activo | PRIMARY KEY | devolucion_activo_pkey | devolucion_id | BajoCero.devolucion_activo | devolucion_id
+BajoCero.direccion_cliente | CHECK | direccion_cliente_cliente_id_not_null |  | BajoCero.direccion_cliente | cliente_id
+BajoCero.direccion_cliente | CHECK | direccion_cliente_contacto_recepcion_not_null |  | BajoCero.direccion_cliente | contacto_recepcion
+BajoCero.direccion_cliente | CHECK | direccion_cliente_direccion_id_not_null |  | BajoCero.direccion_cliente | direccion_id
+BajoCero.direccion_cliente | CHECK | direccion_cliente_direccion_not_null |  | BajoCero.direccion_cliente | direccion
+BajoCero.direccion_cliente | CHECK | direccion_cliente_estado_not_null |  | BajoCero.direccion_cliente | estado
+BajoCero.direccion_cliente | CHECK | direccion_cliente_latitud_not_null |  | BajoCero.direccion_cliente | latitud
+BajoCero.direccion_cliente | CHECK | direccion_cliente_longitud_not_null |  | BajoCero.direccion_cliente | longitud
+BajoCero.direccion_cliente | CHECK | direccion_cliente_telefono_recepcion_not_null |  | BajoCero.direccion_cliente | telefono_recepcion
+BajoCero.direccion_cliente | FOREIGN KEY | direccion_cliente_id_cliente_fkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.direccion_cliente | FOREIGN KEY | direccion_cliente_id_zona_fkey | zona_id | BajoCero.zona_cobertura | zona_id
+BajoCero.direccion_cliente | PRIMARY KEY | direccion_cliente_pkey | direccion_id | BajoCero.direccion_cliente | direccion_id
+BajoCero.empleado | CHECK | empleado_apellidos_not_null |  | BajoCero.empleado | apellidos
+BajoCero.empleado | CHECK | empleado_ci_not_null |  | BajoCero.empleado | ci
+BajoCero.empleado | CHECK | empleado_cuenta_empleado_id_not_null |  | BajoCero.empleado | cuenta_empleado_id
+BajoCero.empleado | CHECK | empleado_empleado_id_not_null |  | BajoCero.empleado | empleado_id
+BajoCero.empleado | CHECK | empleado_estado_not_null |  | BajoCero.empleado | estado
+BajoCero.empleado | CHECK | empleado_ingreso_fecha_not_null |  | BajoCero.empleado | ingreso_fecha
+BajoCero.empleado | CHECK | empleado_nombres_not_null |  | BajoCero.empleado | nombres
+BajoCero.empleado | FOREIGN KEY | empleado_id_cuenta_empleado_fkey | cuenta_empleado_id | BajoCero.cuenta_empleado | cuenta_empleado_id
+BajoCero.empleado | PRIMARY KEY | empleado_pkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.empleado | UNIQUE | empleado_ci_key | ci | BajoCero.empleado | ci
+BajoCero.empleado | UNIQUE | empleado_id_cuenta_empleado_key | cuenta_empleado_id | BajoCero.empleado | cuenta_empleado_id
+BajoCero.entrega | CHECK | entrega_entrega_id_not_null |  | BajoCero.entrega | entrega_id
+BajoCero.entrega | CHECK | entrega_estado_not_null |  | BajoCero.entrega | estado
+BajoCero.entrega | CHECK | entrega_fecha_hora_estado_not_null |  | BajoCero.entrega | fecha_hora_estado
+BajoCero.entrega | CHECK | entrega_pedido_cliente_id_not_null |  | BajoCero.entrega | pedido_cliente_id
+BajoCero.entrega | FOREIGN KEY | entrega_id_pedido_cliente_fkey | pedido_cliente_id | BajoCero.pedido_cliente | pedido_cliente_id
+BajoCero.entrega | FOREIGN KEY | entrega_id_recorrido_fkey | recorrido_id | BajoCero.recorrido | recorrido_id
+BajoCero.entrega | PRIMARY KEY | entrega_pkey | entrega_id | BajoCero.entrega | entrega_id
+BajoCero.envio_comprobante | CHECK | envio_comprobante_canal_not_null |  | BajoCero.envio_comprobante | canal
+BajoCero.envio_comprobante | CHECK | envio_comprobante_comprobante_id_not_null |  | BajoCero.envio_comprobante | comprobante_id
+BajoCero.envio_comprobante | CHECK | envio_comprobante_destino_not_null |  | BajoCero.envio_comprobante | destino
+BajoCero.envio_comprobante | CHECK | envio_comprobante_envio_id_not_null |  | BajoCero.envio_comprobante | envio_id
+BajoCero.envio_comprobante | CHECK | envio_comprobante_fecha_hora_not_null |  | BajoCero.envio_comprobante | fecha_hora
+BajoCero.envio_comprobante | CHECK | envio_comprobante_intentos_not_null |  | BajoCero.envio_comprobante | intentos
+BajoCero.envio_comprobante | CHECK | envio_comprobante_resultado_not_null |  | BajoCero.envio_comprobante | resultado
+BajoCero.envio_comprobante | FOREIGN KEY | envio_comprobante_id_comprobante_fkey | comprobante_id | BajoCero.factura | comprobante_id
+BajoCero.envio_comprobante | PRIMARY KEY | envio_comprobante_pkey | envio_id | BajoCero.envio_comprobante | envio_id
+BajoCero.factura | CHECK | factura_comprobante_id_not_null |  | BajoCero.factura | comprobante_id
+BajoCero.factura | CHECK | factura_estado_pago_not_null |  | BajoCero.factura | estado_pago
+BajoCero.factura | CHECK | factura_fecha_emision_not_null |  | BajoCero.factura | fecha_emision
+BajoCero.factura | CHECK | factura_numero_not_null |  | BajoCero.factura | numero
+BajoCero.factura | CHECK | factura_total_not_null |  | BajoCero.factura | total
+BajoCero.factura | CHECK | factura_venta_id_not_null |  | BajoCero.factura | venta_id
+BajoCero.factura | FOREIGN KEY | factura_id_venta_fkey | venta_id | BajoCero.venta | venta_id
+BajoCero.factura | PRIMARY KEY | factura_pkey | comprobante_id | BajoCero.factura | comprobante_id
+BajoCero.factura | UNIQUE | factura_id_venta_key | venta_id | BajoCero.factura | venta_id
+BajoCero.factura | UNIQUE | factura_numero_key | numero | BajoCero.factura | numero
+BajoCero.formato_paquete | CHECK | formato_paquete_estado_not_null |  | BajoCero.formato_paquete | estado
+BajoCero.formato_paquete | CHECK | formato_paquete_formato_id_not_null |  | BajoCero.formato_paquete | formato_id
+BajoCero.formato_paquete | CHECK | formato_paquete_nombre_not_null |  | BajoCero.formato_paquete | nombre
+BajoCero.formato_paquete | CHECK | formato_paquete_producto_id_not_null |  | BajoCero.formato_paquete | producto_id
+BajoCero.formato_paquete | CHECK | formato_paquete_unidades_por_paquete_not_null |  | BajoCero.formato_paquete | unidades_por_paquete
+BajoCero.formato_paquete | FOREIGN KEY | formato_paquete_id_producto_fkey | producto_id | BajoCero.producto | producto_id
+BajoCero.formato_paquete | PRIMARY KEY | formato_paquete_pkey | formato_id | BajoCero.formato_paquete | formato_id
+BajoCero.formato_paquete | UNIQUE | formato_paquete_id_producto_nombre_key | producto_id,producto_id,nombre,nombre | BajoCero.formato_paquete | producto_id,nombre,producto_id,nombre
+BajoCero.historial_estado_entrega | CHECK | historial_estado_entrega_entrega_id_not_null |  | BajoCero.historial_estado_entrega | entrega_id
+BajoCero.historial_estado_entrega | CHECK | historial_estado_entrega_estado_nuevo_not_null |  | BajoCero.historial_estado_entrega | estado_nuevo
+BajoCero.historial_estado_entrega | CHECK | historial_estado_entrega_fecha_hora_not_null |  | BajoCero.historial_estado_entrega | fecha_hora
+BajoCero.historial_estado_entrega | CHECK | historial_estado_entrega_historial_entrega_id_not_null |  | BajoCero.historial_estado_entrega | historial_entrega_id
+BajoCero.historial_estado_entrega | FOREIGN KEY | historial_estado_entrega_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.historial_estado_entrega | FOREIGN KEY | historial_estado_entrega_id_entrega_fkey | entrega_id | BajoCero.entrega | entrega_id
+BajoCero.historial_estado_entrega | PRIMARY KEY | historial_estado_entrega_pkey | historial_entrega_id | BajoCero.historial_estado_entrega | historial_entrega_id
+BajoCero.historial_estado_pedido | CHECK | historial_estado_pedido_actor_check |  | BajoCero.historial_estado_pedido | empleado_id,cliente_id
+BajoCero.historial_estado_pedido | CHECK | historial_estado_pedido_estado_nuevo_not_null |  | BajoCero.historial_estado_pedido | estado_nuevo
+BajoCero.historial_estado_pedido | CHECK | historial_estado_pedido_fecha_hora_not_null |  | BajoCero.historial_estado_pedido | fecha_hora
+BajoCero.historial_estado_pedido | CHECK | historial_estado_pedido_historial_id_not_null |  | BajoCero.historial_estado_pedido | historial_id
+BajoCero.historial_estado_pedido | CHECK | historial_estado_pedido_pedido_cliente_id_not_null |  | BajoCero.historial_estado_pedido | pedido_cliente_id
+BajoCero.historial_estado_pedido | FOREIGN KEY | historial_estado_pedido_id_cliente_fkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.historial_estado_pedido | FOREIGN KEY | historial_estado_pedido_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.historial_estado_pedido | FOREIGN KEY | historial_estado_pedido_id_pedido_cliente_fkey | pedido_cliente_id | BajoCero.pedido_cliente | pedido_cliente_id
+BajoCero.historial_estado_pedido | PRIMARY KEY | historial_estado_pedido_pkey | historial_id | BajoCero.historial_estado_pedido | historial_id
+BajoCero.insumo | CHECK | insumo_costo_promedio_not_null |  | BajoCero.insumo | costo_promedio
+BajoCero.insumo | CHECK | insumo_estado_not_null |  | BajoCero.insumo | estado
+BajoCero.insumo | CHECK | insumo_insumo_id_not_null |  | BajoCero.insumo | insumo_id
+BajoCero.insumo | CHECK | insumo_nivel_minimo_not_null |  | BajoCero.insumo | nivel_minimo
+BajoCero.insumo | CHECK | insumo_nombre_not_null |  | BajoCero.insumo | nombre
+BajoCero.insumo | CHECK | insumo_unidad_medida_not_null |  | BajoCero.insumo | unidad_medida
+BajoCero.insumo | PRIMARY KEY | insumo_pkey | insumo_id | BajoCero.insumo | insumo_id
+BajoCero.insumo_almacenamiento | CHECK | insumo_almacenamiento_almacenamiento_id_not_null |  | BajoCero.insumo_almacenamiento | almacenamiento_id
+BajoCero.insumo_almacenamiento | CHECK | insumo_almacenamiento_cantidad_actual_not_null |  | BajoCero.insumo_almacenamiento | cantidad_actual
+BajoCero.insumo_almacenamiento | CHECK | insumo_almacenamiento_fecha_ultima_actualizacion_not_null |  | BajoCero.insumo_almacenamiento | fecha_ultima_actualizacion
+BajoCero.insumo_almacenamiento | CHECK | insumo_almacenamiento_insumo_id_not_null |  | BajoCero.insumo_almacenamiento | insumo_id
+BajoCero.insumo_almacenamiento | FOREIGN KEY | insumo_almacenamiento_id_almacenamiento_fkey | almacenamiento_id | BajoCero.almacenamiento | almacenamiento_id
+BajoCero.insumo_almacenamiento | FOREIGN KEY | insumo_almacenamiento_id_insumo_fkey | insumo_id | BajoCero.insumo | insumo_id
+BajoCero.insumo_almacenamiento | PRIMARY KEY | insumo_almacenamiento_pkey | insumo_id,insumo_id,almacenamiento_id,almacenamiento_id | BajoCero.insumo_almacenamiento | insumo_id,almacenamiento_id,almacenamiento_id,insumo_id
+BajoCero.intento_entrega | CHECK | intento_entrega_entrega_id_not_null |  | BajoCero.intento_entrega | entrega_id
+BajoCero.intento_entrega | CHECK | intento_entrega_fecha_hora_not_null |  | BajoCero.intento_entrega | fecha_hora
+BajoCero.intento_entrega | CHECK | intento_entrega_numero_intento_not_null |  | BajoCero.intento_entrega | numero_intento
+BajoCero.intento_entrega | CHECK | intento_entrega_repartidor_id_not_null |  | BajoCero.intento_entrega | repartidor_id
+BajoCero.intento_entrega | CHECK | intento_entrega_resultado_not_null |  | BajoCero.intento_entrega | resultado
+BajoCero.intento_entrega | FOREIGN KEY | intento_entrega_id_entrega_fkey | entrega_id | BajoCero.entrega | entrega_id
+BajoCero.intento_entrega | FOREIGN KEY | intento_entrega_id_repartidor_fkey | repartidor_id | BajoCero.repartidor | repartidor_id
+BajoCero.intento_entrega | PRIMARY KEY | intento_entrega_pkey | entrega_id,entrega_id,numero_intento,numero_intento | BajoCero.intento_entrega | entrega_id,numero_intento,numero_intento,entrega_id
+BajoCero.lote | CHECK | lote_cantidad_aprobada_not_null |  | BajoCero.lote | cantidad_aprobada
+BajoCero.lote | CHECK | lote_cantidad_rechazada_not_null |  | BajoCero.lote | cantidad_rechazada
+BajoCero.lote | CHECK | lote_codigo_lote_not_null |  | BajoCero.lote | codigo_lote
+BajoCero.lote | CHECK | lote_estado_not_null |  | BajoCero.lote | estado
+BajoCero.lote | CHECK | lote_fecha_elaboracion_not_null |  | BajoCero.lote | fecha_elaboracion
+BajoCero.lote | CHECK | lote_lote_id_not_null |  | BajoCero.lote | lote_id
+BajoCero.lote | CHECK | lote_orden_id_not_null |  | BajoCero.lote | orden_id
+BajoCero.lote | FOREIGN KEY | lote_id_orden_fkey | orden_id | BajoCero.orden_produccion | orden_id
+BajoCero.lote | PRIMARY KEY | lote_pkey | lote_id | BajoCero.lote | lote_id
+BajoCero.lote | UNIQUE | lote_codigo_lote_key | codigo_lote | BajoCero.lote | codigo_lote
+BajoCero.movimiento_inventario | CHECK | movimiento_inventario_cantidad_not_null |  | BajoCero.movimiento_inventario | cantidad
+BajoCero.movimiento_inventario | CHECK | movimiento_inventario_fecha_hora_not_null |  | BajoCero.movimiento_inventario | fecha_hora
+BajoCero.movimiento_inventario | CHECK | movimiento_inventario_movimiento_id_not_null |  | BajoCero.movimiento_inventario | movimiento_id
+BajoCero.movimiento_inventario | CHECK | movimiento_inventario_tipo_not_null |  | BajoCero.movimiento_inventario | tipo
+BajoCero.movimiento_inventario | FOREIGN KEY | movimiento_inventario_id_almacenamiento_destino_fkey | almacenamiento_destino_id | BajoCero.almacenamiento | almacenamiento_id
+BajoCero.movimiento_inventario | FOREIGN KEY | movimiento_inventario_id_almacenamiento_origen_fkey | almacenamiento_origen_id | BajoCero.almacenamiento | almacenamiento_id
+BajoCero.movimiento_inventario | FOREIGN KEY | movimiento_inventario_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.movimiento_inventario | FOREIGN KEY | movimiento_inventario_id_formato_fkey | formato_id | BajoCero.formato_paquete | formato_id
+BajoCero.movimiento_inventario | FOREIGN KEY | movimiento_inventario_id_insumo_fkey | insumo_id | BajoCero.insumo | insumo_id
+BajoCero.movimiento_inventario | FOREIGN KEY | movimiento_inventario_id_lote_fkey | lote_id | BajoCero.lote | lote_id
+BajoCero.movimiento_inventario | PRIMARY KEY | movimiento_inventario_pkey | movimiento_id | BajoCero.movimiento_inventario | movimiento_id
+BajoCero.notificacion_cliente | CHECK | notificacion_cliente_cliente_id_not_null |  | BajoCero.notificacion_cliente | cliente_id
+BajoCero.notificacion_cliente | CHECK | notificacion_cliente_fecha_hora_not_null |  | BajoCero.notificacion_cliente | fecha_hora
+BajoCero.notificacion_cliente | CHECK | notificacion_cliente_intentos_not_null |  | BajoCero.notificacion_cliente | intentos
+BajoCero.notificacion_cliente | CHECK | notificacion_cliente_notificacion_id_not_null |  | BajoCero.notificacion_cliente | notificacion_id
+BajoCero.notificacion_cliente | CHECK | notificacion_cliente_resultado_not_null |  | BajoCero.notificacion_cliente | resultado
+BajoCero.notificacion_cliente | CHECK | notificacion_cliente_tipo_not_null |  | BajoCero.notificacion_cliente | tipo
+BajoCero.notificacion_cliente | FOREIGN KEY | notificacion_cliente_id_cliente_fkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.notificacion_cliente | FOREIGN KEY | notificacion_cliente_id_pedido_cliente_fkey | pedido_cliente_id | BajoCero.pedido_cliente | pedido_cliente_id
+BajoCero.notificacion_cliente | PRIMARY KEY | notificacion_cliente_pkey | notificacion_id | BajoCero.notificacion_cliente | notificacion_id
+BajoCero.orden_produccion | CHECK | orden_produccion_cantidad_planificada_not_null |  | BajoCero.orden_produccion | cantidad_planificada
+BajoCero.orden_produccion | CHECK | orden_produccion_empleado_id_not_null |  | BajoCero.orden_produccion | empleado_id
+BajoCero.orden_produccion | CHECK | orden_produccion_estado_not_null |  | BajoCero.orden_produccion | estado
+BajoCero.orden_produccion | CHECK | orden_produccion_fecha_creacion_not_null |  | BajoCero.orden_produccion | fecha_creacion
+BajoCero.orden_produccion | CHECK | orden_produccion_orden_id_not_null |  | BajoCero.orden_produccion | orden_id
+BajoCero.orden_produccion | CHECK | orden_produccion_producto_id_not_null |  | BajoCero.orden_produccion | producto_id
+BajoCero.orden_produccion | FOREIGN KEY | orden_produccion_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.orden_produccion | FOREIGN KEY | orden_produccion_id_producto_fkey | producto_id | BajoCero.producto | producto_id
+BajoCero.orden_produccion | PRIMARY KEY | orden_produccion_pkey | orden_id | BajoCero.orden_produccion | orden_id
+BajoCero.pago | CHECK | pago_empleado_id_not_null |  | BajoCero.pago | empleado_id
+BajoCero.pago | CHECK | pago_estado_not_null |  | BajoCero.pago | estado
+BajoCero.pago | CHECK | pago_fecha_not_null |  | BajoCero.pago | fecha
+BajoCero.pago | CHECK | pago_importe_not_null |  | BajoCero.pago | importe
+BajoCero.pago | CHECK | pago_medio_not_null |  | BajoCero.pago | medio
+BajoCero.pago | CHECK | pago_pago_id_not_null |  | BajoCero.pago | pago_id
+BajoCero.pago | CHECK | pago_venta_id_not_null |  | BajoCero.pago | venta_id
+BajoCero.pago | FOREIGN KEY | pago_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.pago | FOREIGN KEY | pago_id_empleado_revisor_fkey | empleado_revisor_id | BajoCero.empleado | empleado_id
+BajoCero.pago | FOREIGN KEY | pago_id_venta_fkey | venta_id | BajoCero.venta | venta_id
+BajoCero.pago | PRIMARY KEY | pago_pkey | pago_id | BajoCero.pago | pago_id
+BajoCero.pago_cargo | CHECK | pago_cargo_cargo_id_not_null |  | BajoCero.pago_cargo | cargo_id
+BajoCero.pago_cargo | CHECK | pago_cargo_empleado_id_not_null |  | BajoCero.pago_cargo | empleado_id
+BajoCero.pago_cargo | CHECK | pago_cargo_fecha_not_null |  | BajoCero.pago_cargo | fecha
+BajoCero.pago_cargo | CHECK | pago_cargo_importe_not_null |  | BajoCero.pago_cargo | importe
+BajoCero.pago_cargo | CHECK | pago_cargo_medio_not_null |  | BajoCero.pago_cargo | medio
+BajoCero.pago_cargo | CHECK | pago_cargo_pago_cargo_id_not_null |  | BajoCero.pago_cargo | pago_cargo_id
+BajoCero.pago_cargo | FOREIGN KEY | pago_cargo_id_cargo_fkey | cargo_id | BajoCero.cargo_reposicion | cargo_id
+BajoCero.pago_cargo | FOREIGN KEY | pago_cargo_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.pago_cargo | PRIMARY KEY | pago_cargo_pkey | pago_cargo_id | BajoCero.pago_cargo | pago_cargo_id
+BajoCero.pedido_cliente | CHECK | pedido_cliente_cliente_id_not_null |  | BajoCero.pedido_cliente | cliente_id
+BajoCero.pedido_cliente | CHECK | pedido_cliente_costo_envio_not_null |  | BajoCero.pedido_cliente | costo_envio
+BajoCero.pedido_cliente | CHECK | pedido_cliente_destino_check |  | BajoCero.pedido_cliente | modalidad,destino_direccion,destino_latitud,destino_longitud
+BajoCero.pedido_cliente | CHECK | pedido_cliente_estado_not_null |  | BajoCero.pedido_cliente | estado
+BajoCero.pedido_cliente | CHECK | pedido_cliente_fecha_pedido_not_null |  | BajoCero.pedido_cliente | fecha_pedido
+BajoCero.pedido_cliente | CHECK | pedido_cliente_modalidad_not_null |  | BajoCero.pedido_cliente | modalidad
+BajoCero.pedido_cliente | CHECK | pedido_cliente_pedido_cliente_id_not_null |  | BajoCero.pedido_cliente | pedido_cliente_id
+BajoCero.pedido_cliente | FOREIGN KEY | pedido_cliente_id_cliente_fkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.pedido_cliente | FOREIGN KEY | pedido_cliente_id_direccion_fkey | direccion_id | BajoCero.direccion_cliente | direccion_id
+BajoCero.pedido_cliente | FOREIGN KEY | pedido_cliente_id_empleado_cancela_fkey | empleado_cancela_id | BajoCero.empleado | empleado_id
+BajoCero.pedido_cliente | FOREIGN KEY | pedido_cliente_id_tarifa_fkey | tarifa_id | BajoCero.tarifa_envio | tarifa_id
+BajoCero.pedido_cliente | PRIMARY KEY | pedido_cliente_pkey | pedido_cliente_id | BajoCero.pedido_cliente | pedido_cliente_id
+BajoCero.pedido_insumo | CHECK | pedido_insumo_empleado_id_not_null |  | BajoCero.pedido_insumo | empleado_id
+BajoCero.pedido_insumo | CHECK | pedido_insumo_estado_not_null |  | BajoCero.pedido_insumo | estado
+BajoCero.pedido_insumo | CHECK | pedido_insumo_fecha_pedido_not_null |  | BajoCero.pedido_insumo | fecha_pedido
+BajoCero.pedido_insumo | CHECK | pedido_insumo_pedido_id_not_null |  | BajoCero.pedido_insumo | pedido_id
+BajoCero.pedido_insumo | CHECK | pedido_insumo_proveedor_id_not_null |  | BajoCero.pedido_insumo | proveedor_id
+BajoCero.pedido_insumo | FOREIGN KEY | pedido_insumo_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.pedido_insumo | FOREIGN KEY | pedido_insumo_id_proveedor_fkey | proveedor_id | BajoCero.proveedor | proveedor_id
+BajoCero.pedido_insumo | PRIMARY KEY | pedido_insumo_pkey | pedido_id | BajoCero.pedido_insumo | pedido_id
+BajoCero.perdida_produccion | CHECK | perdida_produccion_cantidad_not_null |  | BajoCero.perdida_produccion | cantidad
+BajoCero.perdida_produccion | CHECK | perdida_produccion_lote_id_not_null |  | BajoCero.perdida_produccion | lote_id
+BajoCero.perdida_produccion | CHECK | perdida_produccion_motivo_not_null |  | BajoCero.perdida_produccion | motivo
+BajoCero.perdida_produccion | CHECK | perdida_produccion_perdida_id_not_null |  | BajoCero.perdida_produccion | perdida_id
+BajoCero.perdida_produccion | FOREIGN KEY | perdida_produccion_id_lote_fkey | lote_id | BajoCero.lote | lote_id
+BajoCero.perdida_produccion | PRIMARY KEY | perdida_produccion_pkey | perdida_id | BajoCero.perdida_produccion | perdida_id
+BajoCero.permiso | CHECK | permiso_codigo_not_null |  | BajoCero.permiso | codigo
+BajoCero.permiso | CHECK | permiso_permiso_id_not_null |  | BajoCero.permiso | permiso_id
+BajoCero.permiso | PRIMARY KEY | permiso_pkey | permiso_id | BajoCero.permiso | permiso_id
+BajoCero.permiso | UNIQUE | permiso_codigo_key | codigo | BajoCero.permiso | codigo
+BajoCero.prestamo_activo | CHECK | prestamo_activo_cantidad_not_null |  | BajoCero.prestamo_activo | cantidad
+BajoCero.prestamo_activo | CHECK | prestamo_activo_cliente_id_not_null |  | BajoCero.prestamo_activo | cliente_id
+BajoCero.prestamo_activo | CHECK | prestamo_activo_empleado_id_not_null |  | BajoCero.prestamo_activo | empleado_id
+BajoCero.prestamo_activo | CHECK | prestamo_activo_estado_not_null |  | BajoCero.prestamo_activo | estado
+BajoCero.prestamo_activo | CHECK | prestamo_activo_fecha_entrega_not_null |  | BajoCero.prestamo_activo | fecha_entrega
+BajoCero.prestamo_activo | CHECK | prestamo_activo_prestamo_id_not_null |  | BajoCero.prestamo_activo | prestamo_id
+BajoCero.prestamo_activo | CHECK | prestamo_activo_tipo_activo_id_not_null |  | BajoCero.prestamo_activo | tipo_activo_id
+BajoCero.prestamo_activo | FOREIGN KEY | prestamo_activo_id_cliente_fkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.prestamo_activo | FOREIGN KEY | prestamo_activo_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.prestamo_activo | FOREIGN KEY | prestamo_activo_id_entrega_fkey | entrega_id | BajoCero.entrega | entrega_id
+BajoCero.prestamo_activo | FOREIGN KEY | prestamo_activo_id_tipo_activo_fkey | tipo_activo_id | BajoCero.tipo_activo | tipo_activo_id
+BajoCero.prestamo_activo | PRIMARY KEY | prestamo_activo_pkey | prestamo_id | BajoCero.prestamo_activo | prestamo_id
+BajoCero.producto | CHECK | producto_categoria_not_null |  | BajoCero.producto | categoria
+BajoCero.producto | CHECK | producto_es_retornable_not_null |  | BajoCero.producto | es_retornable
+BajoCero.producto | CHECK | producto_estado_not_null |  | BajoCero.producto | estado
+BajoCero.producto | CHECK | producto_nivel_minimo_not_null |  | BajoCero.producto | nivel_minimo
+BajoCero.producto | CHECK | producto_nombre_not_null |  | BajoCero.producto | nombre
+BajoCero.producto | CHECK | producto_peso_unitario_not_null |  | BajoCero.producto | peso_unitario
+BajoCero.producto | CHECK | producto_precio_not_null |  | BajoCero.producto | precio
+BajoCero.producto | CHECK | producto_presentacion_not_null |  | BajoCero.producto | presentacion
+BajoCero.producto | CHECK | producto_producto_id_not_null |  | BajoCero.producto | producto_id
+BajoCero.producto | CHECK | producto_sujeto_vencimiento_not_null |  | BajoCero.producto | sujeto_vencimiento
+BajoCero.producto | CHECK | producto_unidad_venta_not_null |  | BajoCero.producto | unidad_venta
+BajoCero.producto | PRIMARY KEY | producto_pkey | producto_id | BajoCero.producto | producto_id
+BajoCero.promocion | CHECK | promocion_combinable_not_null |  | BajoCero.promocion | combinable
+BajoCero.promocion | CHECK | promocion_estado_not_null |  | BajoCero.promocion | estado
+BajoCero.promocion | CHECK | promocion_fecha_fin_not_null |  | BajoCero.promocion | fecha_fin
+BajoCero.promocion | CHECK | promocion_fecha_inicio_not_null |  | BajoCero.promocion | fecha_inicio
+BajoCero.promocion | CHECK | promocion_nombre_not_null |  | BajoCero.promocion | nombre
+BajoCero.promocion | CHECK | promocion_promocion_id_not_null |  | BajoCero.promocion | promocion_id
+BajoCero.promocion | CHECK | promocion_tipo_descuento_not_null |  | BajoCero.promocion | tipo_descuento
+BajoCero.promocion | CHECK | promocion_valor_descuento_not_null |  | BajoCero.promocion | valor_descuento
+BajoCero.promocion | PRIMARY KEY | promocion_pkey | promocion_id | BajoCero.promocion | promocion_id
+BajoCero.promocion_producto | CHECK | promocion_producto_producto_id_not_null |  | BajoCero.promocion_producto | producto_id
+BajoCero.promocion_producto | CHECK | promocion_producto_promocion_id_not_null |  | BajoCero.promocion_producto | promocion_id
+BajoCero.promocion_producto | FOREIGN KEY | promocion_producto_id_producto_fkey | producto_id | BajoCero.producto | producto_id
+BajoCero.promocion_producto | FOREIGN KEY | promocion_producto_id_promocion_fkey | promocion_id | BajoCero.promocion | promocion_id
+BajoCero.promocion_producto | PRIMARY KEY | promocion_producto_pkey | promocion_id,promocion_id,producto_id,producto_id | BajoCero.promocion_producto | promocion_id,producto_id,producto_id,promocion_id
+BajoCero.proveedor | CHECK | proveedor_estado_not_null |  | BajoCero.proveedor | estado
+BajoCero.proveedor | CHECK | proveedor_nit_not_null |  | BajoCero.proveedor | nit
+BajoCero.proveedor | CHECK | proveedor_proveedor_id_not_null |  | BajoCero.proveedor | proveedor_id
+BajoCero.proveedor | CHECK | proveedor_razon_social_not_null |  | BajoCero.proveedor | razon_social
+BajoCero.proveedor | PRIMARY KEY | proveedor_pkey | proveedor_id | BajoCero.proveedor | proveedor_id
+BajoCero.proveedor | UNIQUE | proveedor_nit_key | nit | BajoCero.proveedor | nit
+BajoCero.recepcion_pedido | CHECK | recepcion_pedido_empleado_id_not_null |  | BajoCero.recepcion_pedido | empleado_id
+BajoCero.recepcion_pedido | CHECK | recepcion_pedido_fecha_recepcion_not_null |  | BajoCero.recepcion_pedido | fecha_recepcion
+BajoCero.recepcion_pedido | CHECK | recepcion_pedido_pedido_id_not_null |  | BajoCero.recepcion_pedido | pedido_id
+BajoCero.recepcion_pedido | CHECK | recepcion_pedido_recepcion_id_not_null |  | BajoCero.recepcion_pedido | recepcion_id
+BajoCero.recepcion_pedido | FOREIGN KEY | recepcion_pedido_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.recepcion_pedido | FOREIGN KEY | recepcion_pedido_id_pedido_fkey | pedido_id | BajoCero.pedido_insumo | pedido_id
+BajoCero.recepcion_pedido | PRIMARY KEY | recepcion_pedido_pkey | recepcion_id | BajoCero.recepcion_pedido | recepcion_id
+BajoCero.receta_producto | CHECK | receta_producto_cantidad_por_unidad_not_null |  | BajoCero.receta_producto | cantidad_por_unidad
+BajoCero.receta_producto | CHECK | receta_producto_insumo_id_not_null |  | BajoCero.receta_producto | insumo_id
+BajoCero.receta_producto | CHECK | receta_producto_producto_id_not_null |  | BajoCero.receta_producto | producto_id
+BajoCero.receta_producto | FOREIGN KEY | receta_producto_id_insumo_fkey | insumo_id | BajoCero.insumo | insumo_id
+BajoCero.receta_producto | FOREIGN KEY | receta_producto_id_producto_fkey | producto_id | BajoCero.producto | producto_id
+BajoCero.receta_producto | PRIMARY KEY | receta_producto_pkey | producto_id,producto_id,insumo_id,insumo_id | BajoCero.receta_producto | insumo_id,producto_id,insumo_id,producto_id
+BajoCero.recorrido | CHECK | recorrido_asignacion_id_not_null |  | BajoCero.recorrido | asignacion_id
+BajoCero.recorrido | CHECK | recorrido_estado_not_null |  | BajoCero.recorrido | estado
+BajoCero.recorrido | CHECK | recorrido_fecha_not_null |  | BajoCero.recorrido | fecha
+BajoCero.recorrido | CHECK | recorrido_punto_salida_not_null |  | BajoCero.recorrido | punto_salida
+BajoCero.recorrido | CHECK | recorrido_recorrido_id_not_null |  | BajoCero.recorrido | recorrido_id
+BajoCero.recorrido | FOREIGN KEY | recorrido_id_asignacion_fkey | asignacion_id | BajoCero.asignacion_vehiculo | asignacion_id
+BajoCero.recorrido | FOREIGN KEY | recorrido_id_empleado_cierre_fkey | empleado_cierre_id | BajoCero.empleado | empleado_id
+BajoCero.recorrido | PRIMARY KEY | recorrido_pkey | recorrido_id | BajoCero.recorrido | recorrido_id
+BajoCero.reembolso | CHECK | reembolso_empleado_id_not_null |  | BajoCero.reembolso | empleado_id
+BajoCero.reembolso | CHECK | reembolso_estado_not_null |  | BajoCero.reembolso | estado
+BajoCero.reembolso | CHECK | reembolso_fecha_not_null |  | BajoCero.reembolso | fecha
+BajoCero.reembolso | CHECK | reembolso_importe_not_null |  | BajoCero.reembolso | importe
+BajoCero.reembolso | CHECK | reembolso_medio_not_null |  | BajoCero.reembolso | medio
+BajoCero.reembolso | CHECK | reembolso_pago_id_not_null |  | BajoCero.reembolso | pago_id
+BajoCero.reembolso | CHECK | reembolso_pedido_cliente_id_not_null |  | BajoCero.reembolso | pedido_cliente_id
+BajoCero.reembolso | CHECK | reembolso_reembolso_id_not_null |  | BajoCero.reembolso | reembolso_id
+BajoCero.reembolso | FOREIGN KEY | reembolso_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.reembolso | FOREIGN KEY | reembolso_id_pago_fkey | pago_id | BajoCero.pago | pago_id
+BajoCero.reembolso | FOREIGN KEY | reembolso_id_pedido_cliente_fkey | pedido_cliente_id | BajoCero.pedido_cliente | pedido_cliente_id
+BajoCero.reembolso | PRIMARY KEY | reembolso_pkey | reembolso_id | BajoCero.reembolso | reembolso_id
+BajoCero.repartidor | CHECK | repartidor_empleado_id_not_null |  | BajoCero.repartidor | empleado_id
+BajoCero.repartidor | CHECK | repartidor_estado_not_null |  | BajoCero.repartidor | estado
+BajoCero.repartidor | CHECK | repartidor_repartidor_id_not_null |  | BajoCero.repartidor | repartidor_id
+BajoCero.repartidor | FOREIGN KEY | repartidor_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.repartidor | PRIMARY KEY | repartidor_pkey | repartidor_id | BajoCero.repartidor | repartidor_id
+BajoCero.repartidor | UNIQUE | repartidor_id_empleado_key | empleado_id | BajoCero.repartidor | empleado_id
+BajoCero.reserva_stock | CHECK | reserva_stock_almacenamiento_id_not_null |  | BajoCero.reserva_stock | almacenamiento_id
+BajoCero.reserva_stock | CHECK | reserva_stock_cantidad_paquetes_not_null |  | BajoCero.reserva_stock | cantidad_paquetes
+BajoCero.reserva_stock | CHECK | reserva_stock_estado_not_null |  | BajoCero.reserva_stock | estado
+BajoCero.reserva_stock | CHECK | reserva_stock_fecha_reserva_not_null |  | BajoCero.reserva_stock | fecha_reserva
+BajoCero.reserva_stock | CHECK | reserva_stock_formato_id_not_null |  | BajoCero.reserva_stock | formato_id
+BajoCero.reserva_stock | CHECK | reserva_stock_lote_id_not_null |  | BajoCero.reserva_stock | lote_id
+BajoCero.reserva_stock | CHECK | reserva_stock_pedido_cliente_id_not_null |  | BajoCero.reserva_stock | pedido_cliente_id
+BajoCero.reserva_stock | FOREIGN KEY | reserva_stock_id_lote_id_formato_id_almacenamiento_fkey | lote_id,lote_id,lote_id,formato_id,formato_id,formato_id,almacenamiento_id,almacenamiento_id,almacenamiento_id | BajoCero.stock_lote | almacenamiento_id,lote_id,formato_id,almacenamiento_id,formato_id,lote_id,almacenamiento_id,lote_id,formato_id
+BajoCero.reserva_stock | FOREIGN KEY | reserva_stock_id_pedido_cliente_fkey | pedido_cliente_id | BajoCero.pedido_cliente | pedido_cliente_id
+BajoCero.reserva_stock | PRIMARY KEY | reserva_stock_pkey | pedido_cliente_id,pedido_cliente_id,pedido_cliente_id,pedido_cliente_id,lote_id,lote_id,lote_id,lote_id,formato_id,formato_id,formato_id,formato_id,almacenamiento_id,almacenamiento_id,almacenamiento_id,almacenamiento_id | BajoCero.reserva_stock | pedido_cliente_id,almacenamiento_id,formato_id,lote_id,almacenamiento_id,pedido_cliente_id,lote_id,formato_id,lote_id,almacenamiento_id,formato_id,pedido_cliente_id,pedido_cliente_id,formato_id,almacenamiento_id,lote_id
+BajoCero.resolucion_entrega_fallida | CHECK | resolucion_entrega_fallida_decision_not_null |  | BajoCero.resolucion_entrega_fallida | decision
+BajoCero.resolucion_entrega_fallida | CHECK | resolucion_entrega_fallida_empleado_id_not_null |  | BajoCero.resolucion_entrega_fallida | empleado_id
+BajoCero.resolucion_entrega_fallida | CHECK | resolucion_entrega_fallida_entrega_id_not_null |  | BajoCero.resolucion_entrega_fallida | entrega_id
+BajoCero.resolucion_entrega_fallida | CHECK | resolucion_entrega_fallida_fecha_not_null |  | BajoCero.resolucion_entrega_fallida | fecha
+BajoCero.resolucion_entrega_fallida | CHECK | resolucion_entrega_fallida_numero_intento_not_null |  | BajoCero.resolucion_entrega_fallida | numero_intento
+BajoCero.resolucion_entrega_fallida | CHECK | resolucion_entrega_fallida_resolucion_id_not_null |  | BajoCero.resolucion_entrega_fallida | resolucion_id
+BajoCero.resolucion_entrega_fallida | FOREIGN KEY | resolucion_entrega_fallida_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.resolucion_entrega_fallida | FOREIGN KEY | resolucion_entrega_fallida_id_entrega_numero_intento_fkey | entrega_id,entrega_id,numero_intento,numero_intento | BajoCero.intento_entrega | entrega_id,numero_intento,numero_intento,entrega_id
+BajoCero.resolucion_entrega_fallida | PRIMARY KEY | resolucion_entrega_fallida_pkey | resolucion_id | BajoCero.resolucion_entrega_fallida | resolucion_id
+BajoCero.rol | CHECK | rol_estado_not_null |  | BajoCero.rol | estado
+BajoCero.rol | CHECK | rol_nombre_not_null |  | BajoCero.rol | nombre
+BajoCero.rol | CHECK | rol_rol_id_not_null |  | BajoCero.rol | rol_id
+BajoCero.rol | PRIMARY KEY | rol_pkey | rol_id | BajoCero.rol | rol_id
+BajoCero.rol | UNIQUE | rol_nombre_key | nombre | BajoCero.rol | nombre
+BajoCero.rol_permiso | CHECK | rol_permiso_permiso_id_not_null |  | BajoCero.rol_permiso | permiso_id
+BajoCero.rol_permiso | CHECK | rol_permiso_rol_id_not_null |  | BajoCero.rol_permiso | rol_id
+BajoCero.rol_permiso | FOREIGN KEY | rol_permiso_id_permiso_fkey | permiso_id | BajoCero.permiso | permiso_id
+BajoCero.rol_permiso | FOREIGN KEY | rol_permiso_id_rol_fkey | rol_id | BajoCero.rol | rol_id
+BajoCero.rol_permiso | PRIMARY KEY | rol_permiso_pkey | rol_id,rol_id,permiso_id,permiso_id | BajoCero.rol_permiso | rol_id,permiso_id,permiso_id,rol_id
+BajoCero.stock_lote | CHECK | stock_lote_almacenamiento_id_not_null |  | BajoCero.stock_lote | almacenamiento_id
+BajoCero.stock_lote | CHECK | stock_lote_cantidad_fisica_not_null |  | BajoCero.stock_lote | cantidad_fisica
+BajoCero.stock_lote | CHECK | stock_lote_cantidad_no_apta_not_null |  | BajoCero.stock_lote | cantidad_no_apta
+BajoCero.stock_lote | CHECK | stock_lote_cantidad_reservada_not_null |  | BajoCero.stock_lote | cantidad_reservada
+BajoCero.stock_lote | CHECK | stock_lote_fecha_ultima_actualizacion_not_null |  | BajoCero.stock_lote | fecha_ultima_actualizacion
+BajoCero.stock_lote | CHECK | stock_lote_formato_id_not_null |  | BajoCero.stock_lote | formato_id
+BajoCero.stock_lote | CHECK | stock_lote_lote_id_not_null |  | BajoCero.stock_lote | lote_id
+BajoCero.stock_lote | FOREIGN KEY | stock_lote_id_almacenamiento_fkey | almacenamiento_id | BajoCero.almacenamiento | almacenamiento_id
+BajoCero.stock_lote | FOREIGN KEY | stock_lote_id_formato_fkey | formato_id | BajoCero.formato_paquete | formato_id
+BajoCero.stock_lote | FOREIGN KEY | stock_lote_id_lote_fkey | lote_id | BajoCero.lote | lote_id
+BajoCero.stock_lote | PRIMARY KEY | stock_lote_pkey | lote_id,lote_id,lote_id,formato_id,formato_id,formato_id,almacenamiento_id,almacenamiento_id,almacenamiento_id | BajoCero.stock_lote | formato_id,almacenamiento_id,lote_id,formato_id,almacenamiento_id,lote_id,almacenamiento_id,formato_id,lote_id
+BajoCero.tarifa_envio | CHECK | tarifa_envio_costo_not_null |  | BajoCero.tarifa_envio | costo
+BajoCero.tarifa_envio | CHECK | tarifa_envio_estado_not_null |  | BajoCero.tarifa_envio | estado
+BajoCero.tarifa_envio | CHECK | tarifa_envio_fecha_inicio_not_null |  | BajoCero.tarifa_envio | fecha_inicio
+BajoCero.tarifa_envio | CHECK | tarifa_envio_tarifa_id_not_null |  | BajoCero.tarifa_envio | tarifa_id
+BajoCero.tarifa_envio | CHECK | tarifa_envio_zona_id_not_null |  | BajoCero.tarifa_envio | zona_id
+BajoCero.tarifa_envio | FOREIGN KEY | tarifa_envio_id_zona_fkey | zona_id | BajoCero.zona_cobertura | zona_id
+BajoCero.tarifa_envio | PRIMARY KEY | tarifa_envio_pkey | tarifa_id | BajoCero.tarifa_envio | tarifa_id
+BajoCero.telefono_proveedor | CHECK | telefono_proveedor_proveedor_id_not_null |  | BajoCero.telefono_proveedor | proveedor_id
+BajoCero.telefono_proveedor | CHECK | telefono_proveedor_telefono_not_null |  | BajoCero.telefono_proveedor | telefono
+BajoCero.telefono_proveedor | FOREIGN KEY | telefono_proveedor_id_proveedor_fkey | proveedor_id | BajoCero.proveedor | proveedor_id
+BajoCero.telefono_proveedor | PRIMARY KEY | telefono_proveedor_pkey | proveedor_id,proveedor_id,telefono,telefono | BajoCero.telefono_proveedor | proveedor_id,telefono,proveedor_id,telefono
+BajoCero.tipo_activo | CHECK | tipo_activo_estado_not_null |  | BajoCero.tipo_activo | estado
+BajoCero.tipo_activo | CHECK | tipo_activo_nombre_not_null |  | BajoCero.tipo_activo | nombre
+BajoCero.tipo_activo | CHECK | tipo_activo_tipo_activo_id_not_null |  | BajoCero.tipo_activo | tipo_activo_id
+BajoCero.tipo_activo | CHECK | tipo_activo_valor_reposicion_not_null |  | BajoCero.tipo_activo | valor_reposicion
+BajoCero.tipo_activo | PRIMARY KEY | tipo_activo_pkey | tipo_activo_id | BajoCero.tipo_activo | tipo_activo_id
+BajoCero.tipo_activo | UNIQUE | tipo_activo_nombre_key | nombre | BajoCero.tipo_activo | nombre
+BajoCero.vehiculo | CHECK | vehiculo_capacidad_carga_not_null |  | BajoCero.vehiculo | capacidad_carga
+BajoCero.vehiculo | CHECK | vehiculo_estado_operativo_not_null |  | BajoCero.vehiculo | estado_operativo
+BajoCero.vehiculo | CHECK | vehiculo_marca_not_null |  | BajoCero.vehiculo | marca
+BajoCero.vehiculo | CHECK | vehiculo_modelo_not_null |  | BajoCero.vehiculo | modelo
+BajoCero.vehiculo | CHECK | vehiculo_placa_not_null |  | BajoCero.vehiculo | placa
+BajoCero.vehiculo | CHECK | vehiculo_vehiculo_id_not_null |  | BajoCero.vehiculo | vehiculo_id
+BajoCero.vehiculo | CHECK | vehiculo_vencimiento_soat_not_null |  | BajoCero.vehiculo | vencimiento_soat
+BajoCero.vehiculo | PRIMARY KEY | vehiculo_pkey | vehiculo_id | BajoCero.vehiculo | vehiculo_id
+BajoCero.vehiculo | UNIQUE | vehiculo_placa_key | placa | BajoCero.vehiculo | placa
+BajoCero.venta | CHECK | venta_cliente_id_not_null |  | BajoCero.venta | cliente_id
+BajoCero.venta | CHECK | venta_costo_envio_not_null |  | BajoCero.venta | costo_envio
+BajoCero.venta | CHECK | venta_descuento_total_not_null |  | BajoCero.venta | descuento_total
+BajoCero.venta | CHECK | venta_estado_not_null |  | BajoCero.venta | estado
+BajoCero.venta | CHECK | venta_estado_pago_not_null |  | BajoCero.venta | estado_pago
+BajoCero.venta | CHECK | venta_fecha_not_null |  | BajoCero.venta | fecha
+BajoCero.venta | CHECK | venta_subtotal_not_null |  | BajoCero.venta | subtotal
+BajoCero.venta | CHECK | venta_tipo_not_null |  | BajoCero.venta | tipo
+BajoCero.venta | CHECK | venta_total_not_null |  | BajoCero.venta | total
+BajoCero.venta | CHECK | venta_venta_id_not_null |  | BajoCero.venta | venta_id
+BajoCero.venta | FOREIGN KEY | venta_id_cliente_fkey | cliente_id | BajoCero.cliente | cliente_id
+BajoCero.venta | FOREIGN KEY | venta_id_empleado_fkey | empleado_id | BajoCero.empleado | empleado_id
+BajoCero.venta | FOREIGN KEY | venta_id_pedido_cliente_fkey | pedido_cliente_id | BajoCero.pedido_cliente | pedido_cliente_id
+BajoCero.venta | PRIMARY KEY | venta_pkey | venta_id | BajoCero.venta | venta_id
+BajoCero.venta | UNIQUE | venta_id_pedido_cliente_key | pedido_cliente_id | BajoCero.venta | pedido_cliente_id
+BajoCero.venta_promocion | CHECK | venta_promocion_descuento_aplicado_not_null |  | BajoCero.venta_promocion | descuento_aplicado
+BajoCero.venta_promocion | CHECK | venta_promocion_promocion_id_not_null |  | BajoCero.venta_promocion | promocion_id
+BajoCero.venta_promocion | CHECK | venta_promocion_venta_id_not_null |  | BajoCero.venta_promocion | venta_id
+BajoCero.venta_promocion | FOREIGN KEY | venta_promocion_id_promocion_fkey | promocion_id | BajoCero.promocion | promocion_id
+BajoCero.venta_promocion | FOREIGN KEY | venta_promocion_id_venta_fkey | venta_id | BajoCero.venta | venta_id
+BajoCero.venta_promocion | PRIMARY KEY | venta_promocion_pkey | venta_id,venta_id,promocion_id,promocion_id | BajoCero.venta_promocion | promocion_id,venta_id,venta_id,promocion_id
+BajoCero.zona_cobertura | CHECK | zona_cobertura_estado_not_null |  | BajoCero.zona_cobertura | estado
+BajoCero.zona_cobertura | CHECK | zona_cobertura_limites_not_null |  | BajoCero.zona_cobertura | limites
+BajoCero.zona_cobertura | CHECK | zona_cobertura_nombre_not_null |  | BajoCero.zona_cobertura | nombre
+BajoCero.zona_cobertura | CHECK | zona_cobertura_zona_id_not_null |  | BajoCero.zona_cobertura | zona_id
+BajoCero.zona_cobertura | PRIMARY KEY | zona_cobertura_pkey | zona_id | BajoCero.zona_cobertura | zona_id
+BajoCero.zona_cobertura | UNIQUE | zona_cobertura_nombre_key | nombre | BajoCero.zona_cobertura | nombre
+BajoCero.zona_repartidor | CHECK | zona_repartidor_fecha_inicio_not_null |  | BajoCero.zona_repartidor | fecha_inicio
+BajoCero.zona_repartidor | CHECK | zona_repartidor_repartidor_id_not_null |  | BajoCero.zona_repartidor | repartidor_id
+BajoCero.zona_repartidor | CHECK | zona_repartidor_zona_id_not_null |  | BajoCero.zona_repartidor | zona_id
+BajoCero.zona_repartidor | FOREIGN KEY | zona_repartidor_id_repartidor_fkey | repartidor_id | BajoCero.repartidor | repartidor_id
+BajoCero.zona_repartidor | FOREIGN KEY | zona_repartidor_id_zona_fkey | zona_id | BajoCero.zona_cobertura | zona_id
+BajoCero.zona_repartidor | PRIMARY KEY | zona_repartidor_pkey | zona_id,zona_id,zona_id,repartidor_id,repartidor_id,repartidor_id,fecha_inicio,fecha_inicio,fecha_inicio | BajoCero.zona_repartidor | zona_id,fecha_inicio,repartidor_id,zona_id,repartidor_id,fecha_inicio,fecha_inicio,repartidor_id,zona_id
+
+### INDEXES
+BajoCero.ajuste_inventario | ajuste_inventario_id_movimiento_key | CREATE UNIQUE INDEX ajuste_inventario_id_movimiento_key ON "BajoCero".ajuste_inventario USING btree (movimiento_id)
+BajoCero.ajuste_inventario | ajuste_inventario_pkey | CREATE UNIQUE INDEX ajuste_inventario_pkey ON "BajoCero".ajuste_inventario USING btree (ajuste_id)
+BajoCero.alerta | alerta_pkey | CREATE UNIQUE INDEX alerta_pkey ON "BajoCero".alerta USING btree (alerta_id)
+BajoCero.almacenamiento | almacenamiento_pkey | CREATE UNIQUE INDEX almacenamiento_pkey ON "BajoCero".almacenamiento USING btree (almacenamiento_id)
+BajoCero.asignacion_rol | asignacion_rol_pkey | CREATE UNIQUE INDEX asignacion_rol_pkey ON "BajoCero".asignacion_rol USING btree (empleado_id, rol_id, fecha_inicio)
+BajoCero.asignacion_vehiculo | asignacion_vehiculo_pkey | CREATE UNIQUE INDEX asignacion_vehiculo_pkey ON "BajoCero".asignacion_vehiculo USING btree (asignacion_id)
+BajoCero.auditoria | auditoria_pkey | CREATE UNIQUE INDEX auditoria_pkey ON "BajoCero".auditoria USING btree (auditoria_id)
+BajoCero.carga_recorrido | carga_recorrido_pkey | CREATE UNIQUE INDEX carga_recorrido_pkey ON "BajoCero".carga_recorrido USING btree (recorrido_id, lote_id, formato_id)
+BajoCero.cargo_reposicion | cargo_reposicion_pkey | CREATE UNIQUE INDEX cargo_reposicion_pkey ON "BajoCero".cargo_reposicion USING btree (cargo_id)
+BajoCero.cliente | cliente_ci_key | CREATE UNIQUE INDEX cliente_ci_key ON "BajoCero".cliente USING btree (ci)
+BajoCero.cliente | cliente_id_cuenta_cliente_key | CREATE UNIQUE INDEX cliente_id_cuenta_cliente_key ON "BajoCero".cliente USING btree (cuenta_cliente_id)
+BajoCero.cliente | cliente_nit_key | CREATE UNIQUE INDEX cliente_nit_key ON "BajoCero".cliente USING btree (nit)
+BajoCero.cliente | cliente_pkey | CREATE UNIQUE INDEX cliente_pkey ON "BajoCero".cliente USING btree (cliente_id)
+BajoCero.comprobante_pago | comprobante_pago_pkey | CREATE UNIQUE INDEX comprobante_pago_pkey ON "BajoCero".comprobante_pago USING btree (comprobante_pago_id)
+BajoCero.consumo_insumo | consumo_insumo_pkey | CREATE UNIQUE INDEX consumo_insumo_pkey ON "BajoCero".consumo_insumo USING btree (orden_id, insumo_id)
+BajoCero.credito_cliente | credito_cliente_pkey | CREATE UNIQUE INDEX credito_cliente_pkey ON "BajoCero".credito_cliente USING btree (credito_id)
+BajoCero.cuenta_cliente | cuenta_cliente_nombre_usuario_key | CREATE UNIQUE INDEX cuenta_cliente_nombre_usuario_key ON "BajoCero".cuenta_cliente USING btree (nombre_usuario)
+BajoCero.cuenta_cliente | cuenta_cliente_pkey | CREATE UNIQUE INDEX cuenta_cliente_pkey ON "BajoCero".cuenta_cliente USING btree (cuenta_cliente_id)
+BajoCero.cuenta_empleado | cuenta_empleado_nombre_usuario_key | CREATE UNIQUE INDEX cuenta_empleado_nombre_usuario_key ON "BajoCero".cuenta_empleado USING btree (nombre_usuario)
+BajoCero.cuenta_empleado | cuenta_empleado_pkey | CREATE UNIQUE INDEX cuenta_empleado_pkey ON "BajoCero".cuenta_empleado USING btree (cuenta_empleado_id)
+BajoCero.detalle_pedido | detalle_pedido_pkey | CREATE UNIQUE INDEX detalle_pedido_pkey ON "BajoCero".detalle_pedido USING btree (pedido_id, insumo_id)
+BajoCero.detalle_pedido_cliente | detalle_pedido_cliente_pkey | CREATE UNIQUE INDEX detalle_pedido_cliente_pkey ON "BajoCero".detalle_pedido_cliente USING btree (pedido_cliente_id, formato_id)
+BajoCero.detalle_recepcion | detalle_recepcion_pkey | CREATE UNIQUE INDEX detalle_recepcion_pkey ON "BajoCero".detalle_recepcion USING btree (recepcion_id, insumo_id)
+BajoCero.detalle_venta | detalle_venta_pkey | CREATE UNIQUE INDEX detalle_venta_pkey ON "BajoCero".detalle_venta USING btree (venta_id, lote_id, formato_id)
+BajoCero.devolucion_activo | devolucion_activo_pkey | CREATE UNIQUE INDEX devolucion_activo_pkey ON "BajoCero".devolucion_activo USING btree (devolucion_id)
+BajoCero.direccion_cliente | direccion_cliente_pkey | CREATE UNIQUE INDEX direccion_cliente_pkey ON "BajoCero".direccion_cliente USING btree (direccion_id)
+BajoCero.empleado | empleado_ci_key | CREATE UNIQUE INDEX empleado_ci_key ON "BajoCero".empleado USING btree (ci)
+BajoCero.empleado | empleado_id_cuenta_empleado_key | CREATE UNIQUE INDEX empleado_id_cuenta_empleado_key ON "BajoCero".empleado USING btree (cuenta_empleado_id)
+BajoCero.empleado | empleado_pkey | CREATE UNIQUE INDEX empleado_pkey ON "BajoCero".empleado USING btree (empleado_id)
+BajoCero.entrega | entrega_pkey | CREATE UNIQUE INDEX entrega_pkey ON "BajoCero".entrega USING btree (entrega_id)
+BajoCero.envio_comprobante | envio_comprobante_pkey | CREATE UNIQUE INDEX envio_comprobante_pkey ON "BajoCero".envio_comprobante USING btree (envio_id)
+BajoCero.factura | factura_id_venta_key | CREATE UNIQUE INDEX factura_id_venta_key ON "BajoCero".factura USING btree (venta_id)
+BajoCero.factura | factura_numero_key | CREATE UNIQUE INDEX factura_numero_key ON "BajoCero".factura USING btree (numero)
+BajoCero.factura | factura_pkey | CREATE UNIQUE INDEX factura_pkey ON "BajoCero".factura USING btree (comprobante_id)
+BajoCero.formato_paquete | formato_paquete_id_producto_nombre_key | CREATE UNIQUE INDEX formato_paquete_id_producto_nombre_key ON "BajoCero".formato_paquete USING btree (producto_id, nombre)
+BajoCero.formato_paquete | formato_paquete_pkey | CREATE UNIQUE INDEX formato_paquete_pkey ON "BajoCero".formato_paquete USING btree (formato_id)
+BajoCero.historial_estado_entrega | historial_estado_entrega_pkey | CREATE UNIQUE INDEX historial_estado_entrega_pkey ON "BajoCero".historial_estado_entrega USING btree (historial_entrega_id)
+BajoCero.historial_estado_pedido | historial_estado_pedido_pkey | CREATE UNIQUE INDEX historial_estado_pedido_pkey ON "BajoCero".historial_estado_pedido USING btree (historial_id)
+BajoCero.insumo | insumo_pkey | CREATE UNIQUE INDEX insumo_pkey ON "BajoCero".insumo USING btree (insumo_id)
+BajoCero.insumo_almacenamiento | insumo_almacenamiento_pkey | CREATE UNIQUE INDEX insumo_almacenamiento_pkey ON "BajoCero".insumo_almacenamiento USING btree (insumo_id, almacenamiento_id)
+BajoCero.intento_entrega | intento_entrega_pkey | CREATE UNIQUE INDEX intento_entrega_pkey ON "BajoCero".intento_entrega USING btree (entrega_id, numero_intento)
+BajoCero.lote | lote_codigo_lote_key | CREATE UNIQUE INDEX lote_codigo_lote_key ON "BajoCero".lote USING btree (codigo_lote)
+BajoCero.lote | lote_pkey | CREATE UNIQUE INDEX lote_pkey ON "BajoCero".lote USING btree (lote_id)
+BajoCero.movimiento_inventario | movimiento_inventario_pkey | CREATE UNIQUE INDEX movimiento_inventario_pkey ON "BajoCero".movimiento_inventario USING btree (movimiento_id)
+BajoCero.notificacion_cliente | notificacion_cliente_pkey | CREATE UNIQUE INDEX notificacion_cliente_pkey ON "BajoCero".notificacion_cliente USING btree (notificacion_id)
+BajoCero.orden_produccion | orden_produccion_pkey | CREATE UNIQUE INDEX orden_produccion_pkey ON "BajoCero".orden_produccion USING btree (orden_id)
+BajoCero.pago | pago_pkey | CREATE UNIQUE INDEX pago_pkey ON "BajoCero".pago USING btree (pago_id)
+BajoCero.pago_cargo | pago_cargo_pkey | CREATE UNIQUE INDEX pago_cargo_pkey ON "BajoCero".pago_cargo USING btree (pago_cargo_id)
+BajoCero.pedido_cliente | pedido_cliente_pkey | CREATE UNIQUE INDEX pedido_cliente_pkey ON "BajoCero".pedido_cliente USING btree (pedido_cliente_id)
+BajoCero.pedido_insumo | pedido_insumo_pkey | CREATE UNIQUE INDEX pedido_insumo_pkey ON "BajoCero".pedido_insumo USING btree (pedido_id)
+BajoCero.perdida_produccion | perdida_produccion_pkey | CREATE UNIQUE INDEX perdida_produccion_pkey ON "BajoCero".perdida_produccion USING btree (perdida_id)
+BajoCero.permiso | permiso_codigo_key | CREATE UNIQUE INDEX permiso_codigo_key ON "BajoCero".permiso USING btree (codigo)
+BajoCero.permiso | permiso_pkey | CREATE UNIQUE INDEX permiso_pkey ON "BajoCero".permiso USING btree (permiso_id)
+BajoCero.prestamo_activo | prestamo_activo_pkey | CREATE UNIQUE INDEX prestamo_activo_pkey ON "BajoCero".prestamo_activo USING btree (prestamo_id)
+BajoCero.producto | producto_pkey | CREATE UNIQUE INDEX producto_pkey ON "BajoCero".producto USING btree (producto_id)
+BajoCero.promocion | promocion_pkey | CREATE UNIQUE INDEX promocion_pkey ON "BajoCero".promocion USING btree (promocion_id)
+BajoCero.promocion_producto | promocion_producto_pkey | CREATE UNIQUE INDEX promocion_producto_pkey ON "BajoCero".promocion_producto USING btree (promocion_id, producto_id)
+BajoCero.proveedor | proveedor_nit_key | CREATE UNIQUE INDEX proveedor_nit_key ON "BajoCero".proveedor USING btree (nit)
+BajoCero.proveedor | proveedor_pkey | CREATE UNIQUE INDEX proveedor_pkey ON "BajoCero".proveedor USING btree (proveedor_id)
+BajoCero.recepcion_pedido | recepcion_pedido_pkey | CREATE UNIQUE INDEX recepcion_pedido_pkey ON "BajoCero".recepcion_pedido USING btree (recepcion_id)
+BajoCero.receta_producto | receta_producto_pkey | CREATE UNIQUE INDEX receta_producto_pkey ON "BajoCero".receta_producto USING btree (producto_id, insumo_id)
+BajoCero.recorrido | recorrido_pkey | CREATE UNIQUE INDEX recorrido_pkey ON "BajoCero".recorrido USING btree (recorrido_id)
+BajoCero.reembolso | reembolso_pkey | CREATE UNIQUE INDEX reembolso_pkey ON "BajoCero".reembolso USING btree (reembolso_id)
+BajoCero.repartidor | repartidor_id_empleado_key | CREATE UNIQUE INDEX repartidor_id_empleado_key ON "BajoCero".repartidor USING btree (empleado_id)
+BajoCero.repartidor | repartidor_pkey | CREATE UNIQUE INDEX repartidor_pkey ON "BajoCero".repartidor USING btree (repartidor_id)
+BajoCero.reserva_stock | reserva_stock_pkey | CREATE UNIQUE INDEX reserva_stock_pkey ON "BajoCero".reserva_stock USING btree (pedido_cliente_id, lote_id, formato_id, almacenamiento_id)
+BajoCero.resolucion_entrega_fallida | resolucion_entrega_fallida_pkey | CREATE UNIQUE INDEX resolucion_entrega_fallida_pkey ON "BajoCero".resolucion_entrega_fallida USING btree (resolucion_id)
+BajoCero.rol | rol_nombre_key | CREATE UNIQUE INDEX rol_nombre_key ON "BajoCero".rol USING btree (nombre)
+BajoCero.rol | rol_pkey | CREATE UNIQUE INDEX rol_pkey ON "BajoCero".rol USING btree (rol_id)
+BajoCero.rol_permiso | rol_permiso_pkey | CREATE UNIQUE INDEX rol_permiso_pkey ON "BajoCero".rol_permiso USING btree (rol_id, permiso_id)
+BajoCero.stock_lote | stock_lote_pkey | CREATE UNIQUE INDEX stock_lote_pkey ON "BajoCero".stock_lote USING btree (lote_id, formato_id, almacenamiento_id)
+BajoCero.tarifa_envio | tarifa_envio_pkey | CREATE UNIQUE INDEX tarifa_envio_pkey ON "BajoCero".tarifa_envio USING btree (tarifa_id)
+BajoCero.telefono_proveedor | telefono_proveedor_pkey | CREATE UNIQUE INDEX telefono_proveedor_pkey ON "BajoCero".telefono_proveedor USING btree (proveedor_id, telefono)
+BajoCero.tipo_activo | tipo_activo_nombre_key | CREATE UNIQUE INDEX tipo_activo_nombre_key ON "BajoCero".tipo_activo USING btree (nombre)
+BajoCero.tipo_activo | tipo_activo_pkey | CREATE UNIQUE INDEX tipo_activo_pkey ON "BajoCero".tipo_activo USING btree (tipo_activo_id)
+BajoCero.vehiculo | vehiculo_pkey | CREATE UNIQUE INDEX vehiculo_pkey ON "BajoCero".vehiculo USING btree (vehiculo_id)
+BajoCero.vehiculo | vehiculo_placa_key | CREATE UNIQUE INDEX vehiculo_placa_key ON "BajoCero".vehiculo USING btree (placa)
+BajoCero.venta | venta_id_pedido_cliente_key | CREATE UNIQUE INDEX venta_id_pedido_cliente_key ON "BajoCero".venta USING btree (pedido_cliente_id)
+BajoCero.venta | venta_pkey | CREATE UNIQUE INDEX venta_pkey ON "BajoCero".venta USING btree (venta_id)
+BajoCero.venta_promocion | venta_promocion_pkey | CREATE UNIQUE INDEX venta_promocion_pkey ON "BajoCero".venta_promocion USING btree (venta_id, promocion_id)
+BajoCero.zona_cobertura | zona_cobertura_nombre_key | CREATE UNIQUE INDEX zona_cobertura_nombre_key ON "BajoCero".zona_cobertura USING btree (nombre)
+BajoCero.zona_cobertura | zona_cobertura_pkey | CREATE UNIQUE INDEX zona_cobertura_pkey ON "BajoCero".zona_cobertura USING btree (zona_id)
+BajoCero.zona_repartidor | zona_repartidor_pkey | CREATE UNIQUE INDEX zona_repartidor_pkey ON "BajoCero".zona_repartidor USING btree (zona_id, repartidor_id, fecha_inicio)
+
+### VIEWS
+
+### TRIGGERS
+
+### FUNCTIONS / PROCEDURES
