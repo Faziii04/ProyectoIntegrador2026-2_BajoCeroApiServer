@@ -20,6 +20,17 @@
 @promocionId = 1
 @direccionId = 1
 @alertaId = 1
+@pedidoClienteId = 1
+@zonaId = 1
+@tarifaId = 1
+@vehiculoId = 1
+@repartidorId = 1
+@asignacionId = 1
+@recorridoId = 1
+@entregaId = 1
+@reembolsoId = 1
+@notificacionId = 1
+@envioComprobanteId = 1
 
 ###
 ### Los endpoints de personal llevan el header X-Empleado-Id.
@@ -1127,4 +1138,275 @@ X-Empleado-Id: {{empleadoId}}
 
 ### Entidades registradas en la auditoria, para filtros (permiso auditoria.leer)
 GET {{host}}/api/auditoria/entidades
+X-Empleado-Id: {{empleadoId}}
+
+
+### ---------------------------------------------------------------
+### RF45 a RF56 - Catalogo web, pedidos y reembolsos
+### ---------------------------------------------------------------
+
+### Catalogo publico con busqueda, categoria y disponibilidad
+GET {{host}}/api/pedidos/catalogo?texto=helado&categoria=postres&disponibles=true
+
+### Cotiza un pedido a domicilio (cliente)
+POST {{host}}/api/pedidos/cotizar
+X-Cliente-Id: {{clienteId}}
+Content-Type: application/json
+
+{
+  "modalidad": "domicilio",
+  "direccionId": {{direccionId}},
+  "lineas": [{ "formatoId": {{formatoId}}, "cantidadPaquetes": 2 }]
+}
+
+### Crea un borrador de pedido (cliente)
+POST {{host}}/api/pedidos
+X-Cliente-Id: {{clienteId}}
+Content-Type: application/json
+
+{
+  "modalidad": "domicilio",
+  "direccionId": {{direccionId}},
+  "lineas": [{ "formatoId": {{formatoId}}, "cantidadPaquetes": 2 }],
+  "observaciones": "Tocar el timbre"
+}
+
+### Confirma pedido, venta pendiente y reserva de stock (cliente)
+POST {{host}}/api/pedidos/{{pedidoClienteId}}/confirmar
+X-Cliente-Id: {{clienteId}}
+Content-Type: application/json
+
+{ "promocionIds": [] }
+
+### Consulta el pedido propio y su historial
+GET {{host}}/api/pedidos/{{pedidoClienteId}}
+X-Cliente-Id: {{clienteId}}
+
+### Seguimiento del pedido (cliente)
+GET {{host}}/api/pedidos/{{pedidoClienteId}}/seguimiento
+X-Cliente-Id: {{clienteId}}
+
+### Avanza la preparacion o deja listo para retiro (permiso pedidos.gestionar)
+POST {{host}}/api/pedidos/{{pedidoClienteId}}/estado
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "estado": "en_preparacion" }
+
+### Cancela pedido antes de despacho y solicita reembolso pendiente (cliente)
+POST {{host}}/api/pedidos/{{pedidoClienteId}}/cancelar
+X-Cliente-Id: {{clienteId}}
+Content-Type: application/json
+
+{ "motivo": "El cliente ya no necesita el pedido" }
+
+### Registra el retiro en local (permiso pedidos.gestionar)
+POST {{host}}/api/pedidos/{{pedidoClienteId}}/retiro
+X-Empleado-Id: {{empleadoId}}
+
+### Lista y revisa reembolsos (permisos reportes.leer / pedidos.gestionar)
+GET {{host}}/api/reembolsos?pedidoId={{pedidoClienteId}}&estado=pendiente
+X-Empleado-Id: {{empleadoId}}
+
+POST {{host}}/api/reembolsos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "pagoId": {{pagoId}}, "importe": 20, "medio": "transferencia" }
+
+POST {{host}}/api/reembolsos/{{reembolsoId}}/revision
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "aprobar": true }
+
+
+### ---------------------------------------------------------------
+### RF57 a RF73 - Cobertura, vehiculos, rutas y entregas
+### ---------------------------------------------------------------
+
+### Crea una zona de cobertura con poligono GeoJSON (permiso logistica.gestionar)
+POST {{host}}/api/logistica/zonas
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Centro",
+  "descripcion": "Zona urbana central",
+  "limites": "{\"type\":\"Polygon\",\"coordinates\":[[[-68.15,-16.52],[-68.10,-16.52],[-68.10,-16.48],[-68.15,-16.48],[-68.15,-16.52]]]} ",
+  "estado": "activa"
+}
+
+PUT {{host}}/api/logistica/zonas/{{zonaId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "nombre": "Centro", "descripcion": "Zona central actualizada", "limites": "{\"type\":\"Polygon\",\"coordinates\":[[[-68.15,-16.52],[-68.10,-16.52],[-68.10,-16.48],[-68.15,-16.48],[-68.15,-16.52]]]} ", "estado": "activa" }
+
+### Registra tarifa, vehiculo y perfil repartidor
+POST {{host}}/api/logistica/tarifas
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "zonaId": {{zonaId}}, "costo": 15, "fechaInicio": "2026-01-01", "estado": "activa" }
+
+PUT {{host}}/api/logistica/tarifas/{{tarifaId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "zonaId": {{zonaId}}, "costo": 18, "fechaInicio": "2026-12-01", "estado": "activa" }
+
+POST {{host}}/api/logistica/vehiculos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "placa": "1234ABC", "marca": "Toyota", "modelo": "Hiace", "capacidadCarga": 800, "estadoOperativo": "operativo", "vencimientoSoat": "2027-12-31" }
+
+POST {{host}}/api/logistica/repartidores
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "empleadoId": {{empleadoId}}, "licencia": "ABC123", "estado": "activo" }
+
+PUT {{host}}/api/logistica/vehiculos/{{vehiculoId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "placa": "1234ABC", "marca": "Toyota", "modelo": "Hiace", "capacidadCarga": 800, "estadoOperativo": "operativo", "vencimientoSoat": "2027-12-31" }
+
+PUT {{host}}/api/logistica/repartidores/{{repartidorId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "empleadoId": {{empleadoId}}, "licencia": "ABC123", "estado": "activo" }
+
+### Consultas de zonas, vehiculos y repartidores (permiso logistica.leer)
+GET {{host}}/api/logistica/zonas
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/logistica/vehiculos
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/logistica/repartidores
+X-Empleado-Id: {{empleadoId}}
+
+### Asigna vehiculo a repartidor y crea recorrido con coordenadas de salida
+POST {{host}}/api/logistica/asignaciones
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "vehiculoId": {{vehiculoId}}, "repartidorId": {{repartidorId}}, "fechaInicio": "2026-12-01T08:00:00Z" }
+
+POST {{host}}/api/logistica/asignaciones/{{asignacionId}}/cerrar
+X-Empleado-Id: {{empleadoId}}
+
+POST {{host}}/api/logistica/recorridos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "asignacionId": {{asignacionId}}, "fecha": "2026-12-01", "puntoSalida": "Local", "latitudSalida": -16.50, "longitudSalida": -68.13 }
+
+GET {{host}}/api/logistica/recorridos/{{recorridoId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Asigna pedidos: optimizarOrden=false conserva el orden manual de pedidoIds
+POST {{host}}/api/logistica/recorridos/{{recorridoId}}/pedidos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "pedidoIds": [{{pedidoClienteId}}], "optimizarOrden": true }
+
+### Confirma carga por lote/formato; las cantidades deben coincidir con reservas
+POST {{host}}/api/logistica/recorridos/{{recorridoId}}/carga
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "lineas": [{ "loteId": {{loteId}}, "formatoId": {{formatoId}}, "cantidad": 2 }] }
+
+### El repartidor consulta sus paradas y actualiza estado
+GET {{host}}/api/reparto/entregas/mias
+X-Empleado-Id: {{empleadoId}}
+
+POST {{host}}/api/reparto/entregas/{{entregaId}}/estado
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "estado": "en_camino", "observacion": "Ruta iniciada" }
+
+### Confirma entrega o registra intento fallido
+POST {{host}}/api/reparto/entregas/{{entregaId}}/confirmar
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "observacion": "Entrega recibida por el cliente" }
+
+POST {{host}}/api/reparto/entregas/{{entregaId}}/fallida
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "motivo": "Cliente ausente" }
+
+### Tras cerrar el recorrido, reprograma el pedido tras el intento fallido
+POST {{host}}/api/reparto/entregas/{{entregaId}}/resolver
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "numeroIntento": 1, "decision": "reprogramar" }
+
+### Cierra recorrido: cada linea debe cuadrar entregados + retornados + perdidos
+POST {{host}}/api/logistica/recorridos/{{recorridoId}}/cierre
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{ "lineas": [{ "loteId": {{loteId}}, "formatoId": {{formatoId}}, "entregados": 2, "retornados": 0, "perdidos": 0 }] }
+
+
+### ---------------------------------------------------------------
+### RF75 a RF90 - Notificaciones, reportes y panel
+### ---------------------------------------------------------------
+
+### Consulta notificaciones fallidas y reintenta envio (permiso notificaciones.gestionar)
+GET {{host}}/api/notificaciones?estado=fallido
+X-Empleado-Id: {{empleadoId}}
+
+POST {{host}}/api/notificaciones/{{notificacionId}}/reintentar
+X-Empleado-Id: {{empleadoId}}
+
+POST {{host}}/api/notificaciones/comprobantes/{{envioComprobanteId}}/reintentar
+X-Empleado-Id: {{empleadoId}}
+
+### Reportes operativos (permiso reportes.leer)
+GET {{host}}/api/reportes/reparto?desde=2026-01-01&hasta=2026-12-31
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/reportes/cobranza?hasta=2026-12-31
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/reportes/activos?clienteId={{clienteId}}
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/reportes/promociones?desde=2026-01-01&hasta=2026-12-31
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/reportes/vencimientos?dias=30
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/reportes/movimientos?desde=2026-01-01&hasta=2026-12-31&productoId={{productoId}}
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/reportes/compras?desde=2026-01-01&hasta=2026-12-31&proveedorId={{proveedorId}}
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/reportes/mas-vendidos?desde=2026-01-01&hasta=2026-12-31&ordenarPor=unidades&limite=20
+X-Empleado-Id: {{empleadoId}}
+
+GET {{host}}/api/reportes/cancelaciones?desde=2026-01-01&hasta=2026-12-31
+X-Empleado-Id: {{empleadoId}}
+
+### Exporta un reporte filtrado a Excel (.xlsx)
+GET {{host}}/api/reportes/mas-vendidos/exportar?desde=2026-01-01&hasta=2026-12-31&ordenarPor=importe&limite=20
+X-Empleado-Id: {{empleadoId}}
+
+### Indicadores del panel (permiso panel.leer)
+GET {{host}}/api/panel
 X-Empleado-Id: {{empleadoId}}
