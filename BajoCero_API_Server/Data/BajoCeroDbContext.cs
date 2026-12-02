@@ -57,6 +57,20 @@ public sealed class BajoCeroDbContext(DbContextOptions<BajoCeroDbContext> option
     public DbSet<CargoReposicion> CargosReposicion => Set<CargoReposicion>();
     public DbSet<PagoCargo> PagosCargo => Set<PagoCargo>();
     public DbSet<DireccionCliente> DireccionesCliente => Set<DireccionCliente>();
+    public DbSet<ZonaCobertura> ZonasCobertura => Set<ZonaCobertura>();
+    public DbSet<TarifaEnvio> TarifasEnvio => Set<TarifaEnvio>();
+    public DbSet<Vehiculo> Vehiculos => Set<Vehiculo>();
+    public DbSet<Repartidor> Repartidores => Set<Repartidor>();
+    public DbSet<AsignacionVehiculo> AsignacionesVehiculo => Set<AsignacionVehiculo>();
+    public DbSet<Recorrido> Recorridos => Set<Recorrido>();
+    public DbSet<Entrega> Entregas => Set<Entrega>();
+    public DbSet<HistorialEstadoEntrega> HistorialEstadosEntrega => Set<HistorialEstadoEntrega>();
+    public DbSet<IntentoEntrega> IntentosEntrega => Set<IntentoEntrega>();
+    public DbSet<ResolucionEntregaFallida> ResolucionesEntregaFallida => Set<ResolucionEntregaFallida>();
+    public DbSet<ReservaStock> ReservasStock => Set<ReservaStock>();
+    public DbSet<CargaRecorrido> CargasRecorrido => Set<CargaRecorrido>();
+    public DbSet<NotificacionCliente> NotificacionesCliente => Set<NotificacionCliente>();
+    public DbSet<EnvioComprobante> EnviosComprobante => Set<EnvioComprobante>();
 
     protected override void OnModelCreating(ModelBuilder modelo)
     {
@@ -72,6 +86,164 @@ public sealed class BajoCeroDbContext(DbContextOptions<BajoCeroDbContext> option
         ConfigurarProduccion(modelo);
         ConfigurarVentasComerciales(modelo);
         ConfigurarActivos(modelo);
+        ConfigurarWebYReparto(modelo);
+    }
+
+    private static void ConfigurarWebYReparto(ModelBuilder modelo)
+    {
+        modelo.Entity<ZonaCobertura>(e =>
+        {
+            e.ToTable("zona_cobertura"); e.HasKey(x => x.ZonaId);
+            e.Property(x => x.ZonaId).HasColumnName("zona_id");
+            e.Property(x => x.Nombre).HasColumnName("nombre").HasMaxLength(100).IsRequired();
+            e.Property(x => x.Descripcion).HasColumnName("descripcion");
+            e.Property(x => x.Limites).HasColumnName("limites").IsRequired();
+            e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(10).IsRequired();
+        });
+        modelo.Entity<TarifaEnvio>(e =>
+        {
+            e.ToTable("tarifa_envio"); e.HasKey(x => x.TarifaId);
+            e.Property(x => x.TarifaId).HasColumnName("tarifa_id");
+            e.Property(x => x.ZonaId).HasColumnName("zona_id");
+            e.Property(x => x.Costo).HasColumnName("costo").HasPrecision(10, 2);
+            e.Property(x => x.FechaInicio).HasColumnName("fecha_inicio");
+            e.Property(x => x.FechaFin).HasColumnName("fecha_fin");
+            e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(10).IsRequired();
+        });
+        modelo.Entity<Vehiculo>(e =>
+        {
+            e.ToTable("vehiculo"); e.HasKey(x => x.VehiculoId);
+            e.Property(x => x.VehiculoId).HasColumnName("vehiculo_id");
+            e.Property(x => x.Placa).HasColumnName("placa").HasMaxLength(15).IsRequired();
+            e.Property(x => x.Marca).HasColumnName("marca").HasMaxLength(50).IsRequired();
+            e.Property(x => x.Modelo).HasColumnName("modelo").HasMaxLength(50).IsRequired();
+            e.Property(x => x.CapacidadCarga).HasColumnName("capacidad_carga").HasPrecision(10, 2);
+            e.Property(x => x.EstadoOperativo).HasColumnName("estado_operativo").HasMaxLength(15).IsRequired();
+            e.Property(x => x.VencimientoSoat).HasColumnName("vencimiento_soat");
+            e.HasIndex(x => x.Placa).IsUnique();
+        });
+        modelo.Entity<Repartidor>(e =>
+        {
+            e.ToTable("repartidor"); e.HasKey(x => x.RepartidorId);
+            e.Property(x => x.RepartidorId).HasColumnName("repartidor_id");
+            e.Property(x => x.EmpleadoId).HasColumnName("empleado_id");
+            e.Property(x => x.Licencia).HasColumnName("licencia").HasMaxLength(30);
+            e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(10).IsRequired();
+            e.HasIndex(x => x.EmpleadoId).IsUnique();
+            e.HasOne(x => x.Empleado).WithMany().HasForeignKey(x => x.EmpleadoId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelo.Entity<AsignacionVehiculo>(e =>
+        {
+            e.ToTable("asignacion_vehiculo"); e.HasKey(x => x.AsignacionId);
+            e.Property(x => x.AsignacionId).HasColumnName("asignacion_id");
+            e.Property(x => x.VehiculoId).HasColumnName("vehiculo_id");
+            e.Property(x => x.RepartidorId).HasColumnName("repartidor_id");
+            e.Property(x => x.FechaInicio).HasColumnName("fecha_inicio");
+            e.Property(x => x.FechaFin).HasColumnName("fecha_fin");
+            e.HasOne(x => x.Vehiculo).WithMany().HasForeignKey(x => x.VehiculoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Repartidor).WithMany().HasForeignKey(x => x.RepartidorId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelo.Entity<Recorrido>(e =>
+        {
+            e.ToTable("recorrido"); e.HasKey(x => x.RecorridoId);
+            e.Property(x => x.RecorridoId).HasColumnName("recorrido_id");
+            e.Property(x => x.AsignacionId).HasColumnName("asignacion_id");
+            e.Property(x => x.Fecha).HasColumnName("fecha");
+            e.Property(x => x.PuntoSalida).HasColumnName("punto_salida").HasMaxLength(255).IsRequired();
+            e.Property(x => x.DistanciaEstimada).HasColumnName("distancia_estimada").HasPrecision(10, 2);
+            e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(12).IsRequired();
+            e.Property(x => x.FechaCierre).HasColumnName("fecha_cierre");
+            e.Property(x => x.EmpleadoCierreId).HasColumnName("empleado_cierre_id");
+            e.HasOne(x => x.Asignacion).WithMany().HasForeignKey(x => x.AsignacionId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelo.Entity<Entrega>(e =>
+        {
+            e.ToTable("entrega"); e.HasKey(x => x.EntregaId);
+            e.Property(x => x.EntregaId).HasColumnName("entrega_id");
+            e.Property(x => x.PedidoClienteId).HasColumnName("pedido_cliente_id");
+            e.Property(x => x.RecorridoId).HasColumnName("recorrido_id");
+            e.Property(x => x.OrdenParada).HasColumnName("orden_parada");
+            e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(15).IsRequired();
+            e.Property(x => x.FechaHoraEstado).HasColumnName("fecha_hora_estado");
+            e.Property(x => x.Incidencias).HasColumnName("incidencias");
+            e.HasIndex(x => x.PedidoClienteId).IsUnique();
+        });
+        modelo.Entity<HistorialEstadoEntrega>(e =>
+        {
+            e.ToTable("historial_estado_entrega"); e.HasKey(x => x.HistorialEntregaId);
+            e.Property(x => x.HistorialEntregaId).HasColumnName("historial_entrega_id");
+            e.Property(x => x.EntregaId).HasColumnName("entrega_id");
+            e.Property(x => x.EstadoAnterior).HasColumnName("estado_anterior").HasMaxLength(15);
+            e.Property(x => x.EstadoNuevo).HasColumnName("estado_nuevo").HasMaxLength(15).IsRequired();
+            e.Property(x => x.FechaHora).HasColumnName("fecha_hora");
+            e.Property(x => x.EmpleadoId).HasColumnName("empleado_id");
+            e.Property(x => x.Observacion).HasColumnName("observacion");
+        });
+        modelo.Entity<IntentoEntrega>(e =>
+        {
+            e.ToTable("intento_entrega"); e.HasKey(x => new { x.EntregaId, x.NumeroIntento });
+            e.Property(x => x.EntregaId).HasColumnName("entrega_id");
+            e.Property(x => x.NumeroIntento).HasColumnName("numero_intento");
+            e.Property(x => x.FechaHora).HasColumnName("fecha_hora");
+            e.Property(x => x.Resultado).HasColumnName("resultado").HasMaxLength(10).IsRequired();
+            e.Property(x => x.MotivoFallo).HasColumnName("motivo_fallo");
+            e.Property(x => x.RepartidorId).HasColumnName("repartidor_id");
+        });
+        modelo.Entity<ResolucionEntregaFallida>(e =>
+        {
+            e.ToTable("resolucion_entrega_fallida"); e.HasKey(x => x.ResolucionId);
+            e.Property(x => x.ResolucionId).HasColumnName("resolucion_id");
+            e.Property(x => x.EntregaId).HasColumnName("entrega_id");
+            e.Property(x => x.NumeroIntento).HasColumnName("numero_intento");
+            e.Property(x => x.Decision).HasColumnName("decision").HasMaxLength(12).IsRequired();
+            e.Property(x => x.Fecha).HasColumnName("fecha");
+            e.Property(x => x.EmpleadoId).HasColumnName("empleado_id");
+        });
+        modelo.Entity<ReservaStock>(e =>
+        {
+            e.ToTable("reserva_stock"); e.HasKey(x => new { x.PedidoClienteId, x.LoteId, x.FormatoId, x.AlmacenamientoId });
+            e.Property(x => x.PedidoClienteId).HasColumnName("pedido_cliente_id");
+            e.Property(x => x.LoteId).HasColumnName("lote_id");
+            e.Property(x => x.FormatoId).HasColumnName("formato_id");
+            e.Property(x => x.AlmacenamientoId).HasColumnName("almacenamiento_id");
+            e.Property(x => x.CantidadPaquetes).HasColumnName("cantidad_paquetes");
+            e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(12).IsRequired();
+            e.Property(x => x.FechaReserva).HasColumnName("fecha_reserva");
+        });
+        modelo.Entity<CargaRecorrido>(e =>
+        {
+            e.ToTable("carga_recorrido"); e.HasKey(x => new { x.RecorridoId, x.LoteId, x.FormatoId });
+            e.Property(x => x.RecorridoId).HasColumnName("recorrido_id");
+            e.Property(x => x.LoteId).HasColumnName("lote_id");
+            e.Property(x => x.FormatoId).HasColumnName("formato_id");
+            e.Property(x => x.CantidadCargada).HasColumnName("cantidad_cargada");
+            e.Property(x => x.CantidadEntregada).HasColumnName("cantidad_entregada");
+            e.Property(x => x.CantidadRetornada).HasColumnName("cantidad_retornada");
+            e.Property(x => x.CantidadPerdida).HasColumnName("cantidad_perdida");
+            e.Property(x => x.Justificacion).HasColumnName("justificacion");
+        });
+        modelo.Entity<NotificacionCliente>(e =>
+        {
+            e.ToTable("notificacion_cliente"); e.HasKey(x => x.NotificacionId);
+            e.Property(x => x.NotificacionId).HasColumnName("notificacion_id");
+            e.Property(x => x.ClienteId).HasColumnName("cliente_id");
+            e.Property(x => x.PedidoClienteId).HasColumnName("pedido_cliente_id");
+            e.Property(x => x.Tipo).HasColumnName("tipo").HasMaxLength(30).IsRequired();
+            e.Property(x => x.FechaHora).HasColumnName("fecha_hora");
+            e.Property(x => x.Resultado).HasColumnName("resultado").HasMaxLength(10).IsRequired();
+            e.Property(x => x.Intentos).HasColumnName("intentos");
+        });
+        modelo.Entity<EnvioComprobante>(e =>
+        {
+            e.ToTable("envio_comprobante"); e.HasKey(x => x.EnvioId);
+            e.Property(x => x.EnvioId).HasColumnName("envio_id");
+            e.Property(x => x.ComprobanteId).HasColumnName("comprobante_id");
+            e.Property(x => x.Canal).HasColumnName("canal").HasMaxLength(10).IsRequired();
+            e.Property(x => x.Destino).HasColumnName("destino").HasMaxLength(120).IsRequired();
+            e.Property(x => x.FechaHora).HasColumnName("fecha_hora");
+            e.Property(x => x.Resultado).HasColumnName("resultado").HasMaxLength(10).IsRequired();
+            e.Property(x => x.Intentos).HasColumnName("intentos");
+        });
     }
 
     private static void ConfigurarSeguridad(ModelBuilder modelo)
@@ -479,6 +651,11 @@ public sealed class BajoCeroDbContext(DbContextOptions<BajoCeroDbContext> option
             e.Property(x => x.EmpleadoId).HasColumnName("empleado_id");
             e.Property(x => x.OperacionOrigen).HasColumnName("operacion_origen").HasMaxLength(40);
             e.Property(x => x.OperacionOrigenId).HasColumnName("operacion_origen_id");
+            e.HasOne(x => x.Formato).WithMany().HasForeignKey(x => x.FormatoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Insumo).WithMany().HasForeignKey(x => x.InsumoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.AlmacenamientoOrigen).WithMany().HasForeignKey(x => x.AlmacenamientoOrigenId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.AlmacenamientoDestino).WithMany().HasForeignKey(x => x.AlmacenamientoDestinoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Empleado).WithMany().HasForeignKey(x => x.EmpleadoId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelo.Entity<AjusteInventario>(e =>
@@ -664,7 +841,8 @@ public sealed class BajoCeroDbContext(DbContextOptions<BajoCeroDbContext> option
             e.Property(x => x.PromocionId).HasColumnName("promocion_id");
             e.Property(x => x.DescuentoAplicado).HasColumnName("descuento_aplicado").HasPrecision(10, 2);
             e.Property(x => x.CondicionesAplicadas).HasColumnName("condiciones_aplicadas");
-            e.HasOne<Venta>().WithMany().HasForeignKey(x => x.VentaId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Venta).WithMany().HasForeignKey(x => x.VentaId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Promocion).WithMany().HasForeignKey(x => x.PromocionId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelo.Entity<Promocion>(e =>

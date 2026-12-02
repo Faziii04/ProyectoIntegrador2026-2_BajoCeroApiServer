@@ -364,13 +364,23 @@ public sealed class ActivoServicio(BajoCeroDbContext db, AuditoriaService audito
                 new Dictionary<string, object?> { ["pendiente"] = pendiente });
         }
 
+        if (peticion.EntregaId is not null && !await db.Entregas.AnyAsync(e => e.EntregaId == peticion.EntregaId
+                && db.PedidosCliente.Any(p => p.PedidoClienteId == e.PedidoClienteId && p.ClienteId == prestamo.ClienteId), ct))
+        {
+            return Resultado<DevolucionResponse>.Invalido(new Dictionary<string, string[]>
+            {
+                ["entregaId"] = ["La entrega indicada no corresponde al pedido asociado al préstamo."]
+            });
+        }
+
         var devolucion = new DevolucionActivo
         {
             PrestamoId = prestamo.PrestamoId,
             Cantidad = peticion.Cantidad.Value,
             Fecha = Reloj.Ahora,
             EstadoActivo = estadoActivo,
-            EmpleadoId = empleadoId
+            EmpleadoId = empleadoId,
+            EntregaId = peticion.EntregaId
         };
 
         db.DevolucionesActivo.Add(devolucion);

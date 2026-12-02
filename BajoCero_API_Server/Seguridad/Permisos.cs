@@ -81,6 +81,12 @@ public static class Permisos
     public const string AlertasLeer = "alertas.leer";
     public const string AlertasAtender = "alertas.atender";
     public const string AuditoriaLeer = "auditoria.leer";
+    public const string PedidosGestionar = "pedidos.gestionar";
+    public const string LogisticaLeer = "logistica.leer";
+    public const string LogisticaGestionar = "logistica.gestionar";
+    public const string RepartoEjecutar = "reparto.ejecutar";
+    public const string NotificacionesGestionar = "notificaciones.gestionar";
+    public const string PanelLeer = "panel.leer";
 
     public static readonly IReadOnlyDictionary<string, string> Catalogo = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -149,7 +155,13 @@ public static class Permisos
         [ReportesLeer] = "Generar y consultar reportes del sistema.",
         [AlertasLeer] = "Consultar las alertas administrativas.",
         [AlertasAtender] = "Registrar la atencion de una alerta.",
-        [AuditoriaLeer] = "Consultar el registro de auditoria."
+        [AuditoriaLeer] = "Consultar el registro de auditoria.",
+        [PedidosGestionar] = "Gestionar pedidos, reservas, cancelaciones y reembolsos.",
+        [LogisticaLeer] = "Consultar zonas, tarifas, vehiculos y repartidores.",
+        [LogisticaGestionar] = "Gestionar cobertura, tarifas, vehiculos y repartidores.",
+        [RepartoEjecutar] = "Planificar y ejecutar recorridos y entregas.",
+        [NotificacionesGestionar] = "Consultar y reintentar notificaciones y comprobantes.",
+        [PanelLeer] = "Consultar indicadores operativos."
     };
 }
 
@@ -159,12 +171,14 @@ public static class RolesBase
     public const string Administrador = "administrador";
     public const string Gerente = "gerente";
     public const string Vendedor = "vendedor";
+    public const string Repartidor = "repartidor";
 
     public static readonly IReadOnlyDictionary<string, string> Descripciones = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         [Administrador] = "Acceso total al sistema.",
         [Gerente] = "Operacion interna: compras, produccion, inventario, ventas y reportes.",
-        [Vendedor] = "Ventas en el local, cobros y consulta de productos y clientes."
+        [Vendedor] = "Ventas en el local, cobros y consulta de productos y clientes.",
+        [Repartidor] = "Consulta su recorrido y registra el resultado de las entregas asignadas."
     };
 
     public static readonly IReadOnlyDictionary<string, string[]> PermisosPorRol = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
@@ -224,7 +238,9 @@ public static class RolesBase
             Permisos.ReportesLeer,
             Permisos.AlertasLeer,
             Permisos.AlertasAtender,
-            Permisos.AuditoriaLeer
+            Permisos.AuditoriaLeer,
+            Permisos.PedidosGestionar, Permisos.LogisticaLeer, Permisos.LogisticaGestionar,
+            Permisos.RepartoEjecutar, Permisos.NotificacionesGestionar, Permisos.PanelLeer
         ],
 
         [Vendedor] =
@@ -246,6 +262,14 @@ public static class RolesBase
             Permisos.ActivosPrestar,
             Permisos.ActivosDevolver,
             Permisos.AlertasLeer
+        ],
+
+        [Repartidor] =
+        [
+            Permisos.RepartoEjecutar,
+            Permisos.ProductosLeer,
+            Permisos.VentasLeer,
+            Permisos.PagosCrear
         ]
     };
 

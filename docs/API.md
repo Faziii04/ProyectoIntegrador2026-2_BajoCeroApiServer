@@ -326,3 +326,109 @@ hay un administrador activo.
   `detalle_pedido_cliente` y `historial_estado_pedido`.
 - **Auditoría.** Los cambios de clientes, empleados, roles, permisos y asignaciones
   escriben en `auditoria` con `valor_anterior` y `valor_nuevo` (`jsonb`).
+
+---
+
+## Pedidos web, reparto y operación
+
+All employee endpoints below require `X-Empleado-Id` and the permission named in
+the endpoint summary. Customer order endpoints require `X-Cliente-Id` and enforce
+ownership. Order creation records a destination address and coordinates snapshot;
+the schema does not store a separate receiver name/phone snapshot.
+
+### Catalog and orders (RF47–RF56)
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/pedidos/catalogo?texto=&categoria=&disponibles=` | Public active catalog, stock availability and promotions |
+| `POST /api/pedidos/cotizar` | Check stock, delivery coverage, tariff and requested promotions before ordering |
+| `POST /api/pedidos` | Create a customer draft (`X-Cliente-Id`) |
+| `GET /api/pedidos/{id}` | Customer’s own order or employee with `ventas.leer` |
+| `GET /api/pedidos/{id}/seguimiento` | Customer’s own order history and delivery tracking |
+| `POST /api/pedidos/{id}/confirmar` | Confirm, reserve FEFO stock and create the pending sale |
+| `POST /api/pedidos/{id}/estado` | Employee advances preparation/pickup status (`pedidos.gestionar`) |
+| `POST /api/pedidos/{id}/cancelar` | Cancel before dispatch, release reservations and prepare refunds |
+| `POST /api/pedidos/{id}/retiro` | Record store pickup and complete the existing sale |
+| `GET /api/reembolsos?pedidoId=&estado=` | List refunds (`reportes.leer`) |
+| `POST /api/reembolsos` | Create a refund request (`pedidos.gestionar`) |
+| `POST /api/reembolsos/{id}/revision` | Approve/reject refund (`pedidos.gestionar`) |
+
+Order request example (line items use package format IDs):
+
+```json
+{
+  "modalidad": "domicilio",
+  "direccionId": 12,
+  "lineas": [{ "formatoId": 3, "cantidadPaquetes": 2 }],
+  "observaciones": "Portón azul"
+}
+```
+
+### Coverage, fleet and route execution (RF57–RF73)
+
+`/api/logistica` manages coverage zones (`/zonas`), tariffs (`/tarifas`), vehicles,
+drivers (`/repartidores`) and vehicle-driver assignments. Read operations require
+`logistica.leer`; create/update/close operations require `logistica.gestionar`.
+Route operations use `reparto.ejecutar`. When assigning orders, omit
+`optimizarOrden` (or set it to `true`) for the nearest-neighbour proposal; set it
+to `false` to persist the dispatcher’s supplied `pedidoIds` order as an adjustment:
+
+```json
+{ "pedidoIds": [8, 4, 10], "optimizarOrden": false }
+```
+
+```text
+POST /api/logistica/recorridos
+POST /api/logistica/recorridos/{id}/pedidos
+GET  /api/logistica/recorridos/{id}
+POST /api/logistica/recorridos/{id}/carga
+POST /api/logistica/recorridos/{id}/cierre
+GET  /api/reparto/entregas/mias
+POST /api/reparto/entregas/{id}/estado
+POST /api/reparto/entregas/{id}/confirmar
+POST /api/reparto/entregas/{id}/fallida
+POST /api/reparto/entregas/{id}/resolver
+```
+
+The driver execution identity is currently the employee in `X-Empleado-Id`; it
+must have a matching active `repartidor` record. Vehicle loading transfers the
+reserved quantities into that vehicle’s inventory location. Route closure
+reconciles delivered, returned and missing quantities.
+
+### Reports and dashboard (RF80–RF90)
+
+All report routes require `reportes.leer`; `/api/panel` requires `panel.leer`.
+
+```text
+GET /api/reportes/reparto?desde=&hasta=
+GET /api/reportes/cobranza?hasta=
+GET /api/reportes/activos?clienteId=
+GET /api/reportes/promociones?desde=&hasta=
+GET /api/reportes/vencimientos?dias=
+GET /api/reportes/movimientos?desde=&hasta=&productoId=&insumoId=
+GET /api/reportes/compras?desde=&hasta=&proveedorId=
+GET /api/reportes/mas-vendidos?desde=&hasta=&ordenarPor=&limite=
+GET /api/reportes/cancelaciones?desde=&hasta=
+GET /api/reportes/{reporte}/exportar?desde=&hasta=&clienteId=&dias=&productoId=&insumoId=&proveedorId=&ordenarPor=&limite=
+GET /api/panel
+```
+
+Report exports are `.xlsx` and accept the same report-specific filters shown
+above. The top-sellers `ordenarPor` value accepts units or amount. The expiry report defaults to each product’s configured alert window;
+`dias` overrides the window for a one-off query.
+
+### Notifications and digital receipts (RF74–RF76)
+
+The worker sends queued messages every 20 seconds when `Notifications:WebhookUrl`
+is configured. It POSTs JSON payloads to that webhook; set optional
+`Notifications:ApiKey` to send `Authorization: Bearer <key>`. The receiving
+provider must return a successful 2xx response. With no webhook configured,
+records remain queued. Employee administration requires `notificaciones.gestionar`:
+
+```text
+GET  /api/notificaciones?estado=pendiente
+POST /api/notificaciones/{id}/reintentar
+POST /api/notificaciones/comprobantes/{envioId}/reintentar
+```
+
+---

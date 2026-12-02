@@ -75,7 +75,7 @@ public sealed class VentaServicio(BajoCeroDbContext db, AuditoriaService auditor
                     .Sum(r => (decimal?)r.Importe) ?? 0m,
                 v.Total
                 - (v.Pagos.Where(p => p.Estado == "confirmado").Sum(p => (decimal?)p.Importe) ?? 0m)
-                - (db.Reembolsos
+                + (db.Reembolsos
                     .Where(r => r.Estado == "confirmado"
                                 && db.Pagos.Any(p => p.PagoId == r.PagoId && p.VentaId == v.VentaId))
                     .Sum(r => (decimal?)r.Importe) ?? 0m),
@@ -448,6 +448,16 @@ public sealed class VentaServicio(BajoCeroDbContext db, AuditoriaService auditor
                 "Una venta proveniente de un pedido solo se confirma con la entrega o el retiro de los productos.");
         }
 
+        if (venta.Tipo == "pedido")
+        {
+            var pedido = await db.PedidosCliente.FirstOrDefaultAsync(p => p.PedidoClienteId == venta.PedidoClienteId, ct);
+            if (pedido is null || pedido.Estado != "entrega_confirmada")
+            {
+                return Resultado<VentaDetalleResponse>.Conflicto("entrega_no_confirmada",
+                    "La entrega o el retiro debe registrarse en el pedido antes de confirmar su venta.");
+            }
+        }
+
         var pagado = await db.Pagos
             .Where(p => p.VentaId == ventaId && p.Estado == "confirmado")
             .SumAsync(p => (decimal?)p.Importe, ct) ?? 0m;
@@ -473,11 +483,39 @@ public sealed class VentaServicio(BajoCeroDbContext db, AuditoriaService auditor
                     new Dictionary<string, object?> { ["saldo"] = saldo });
             }
 
-            if (credito.Limite is not null && credito.Limite < saldo)
+            var ventasAbiertas = await db.Ventas.AsNoTracking()
+                .Where(v => v.ClienteId == venta.ClienteId && v.VentaId != ventaId && v.Estado != "cancelada")
+                .Select(v => new { v.VentaId, v.Total })
+                .ToListAsync(ct);
+            var ventaIds = ventasAbiertas.Select(v => v.VentaId).ToList();
+            var pagosExistentes = await db.Pagos.AsNoTracking()
+                .Where(p => ventaIds.Contains(p.VentaId) && p.Estado == "confirmado")
+                .GroupBy(p => p.VentaId)
+                .Select(g => new { VentaId = g.Key, Importe = g.Sum(p => p.Importe) })
+                .ToDictionaryAsync(x => x.VentaId, x => x.Importe, ct);
+            var pagosPorIdItems = await db.Pagos.AsNoTracking()
+                .Where(p => ventaIds.Contains(p.VentaId) && p.Estado == "confirmado")
+                .Select(p => new { p.PagoId, p.VentaId })
+                .ToListAsync(ct);
+            var pagosPorId = pagosPorIdItems.ToDictionary(p => p.PagoId, p => p.VentaId);
+            var pagoIdsExistentes = pagosPorIdItems.Select(p => p.PagoId).ToList();
+            var reembolsosPorPago = await db.Reembolsos.AsNoTracking()
+                .Where(r => pagoIdsExistentes.Contains(r.PagoId) && r.Estado == "confirmado")
+                .GroupBy(r => r.PagoId)
+                .Select(g => new { PagoId = g.Key, Importe = g.Sum(r => r.Importe) })
+                .ToListAsync(ct);
+            var reembolsosExistentes = reembolsosPorPago
+                .GroupBy(r => pagosPorId[r.PagoId])
+                .ToDictionary(g => g.Key, g => g.Sum(r => r.Importe));
+            var exposicionExistente = ventasAbiertas.Sum(v => Math.Max(0m,
+                v.Total - pagosExistentes.GetValueOrDefault(v.VentaId) + reembolsosExistentes.GetValueOrDefault(v.VentaId)));
+            var exposicionNueva = exposicionExistente + saldo;
+
+            if (credito.Limite is not null && credito.Limite < exposicionNueva)
             {
                 return Resultado<VentaDetalleResponse>.Conflicto("credito_insuficiente",
-                    $"El limite de credito ({credito.Limite:0.00}) no cubre el saldo ({saldo:0.00}).",
-                    new Dictionary<string, object?> { ["saldo"] = saldo, ["limite"] = credito.Limite });
+                    $"El limite de credito ({credito.Limite:0.00}) no cubre la exposicion total ({exposicionNueva:0.00}).",
+                    new Dictionary<string, object?> { ["saldo"] = saldo, ["deudaExistente"] = exposicionExistente, ["exposicion"] = exposicionNueva, ["limite"] = credito.Limite });
             }
 
             venta.FechaVencimientoPago = hoy.AddDays(credito.PlazoDias ?? 0);
@@ -487,45 +525,58 @@ public sealed class VentaServicio(BajoCeroDbContext db, AuditoriaService auditor
 
         await using var transaccion = await db.Database.BeginTransactionAsync(ct);
 
+        var reservasPedido = venta.Tipo == "pedido" && venta.PedidoClienteId is not null
+            ? await db.ReservasStock.Where(r => r.PedidoClienteId == venta.PedidoClienteId && r.Estado == "activa").ToListAsync(ct)
+            : [];
+
         foreach (var detalle in venta.Detalles)
         {
-            var stock = await db.StocksLote
-                .Where(s => s.LoteId == detalle.LoteId && s.FormatoId == detalle.FormatoId)
-                .Where(s => s.CantidadFisica - s.CantidadReservada - s.CantidadNoApta > 0)
-                .OrderByDescending(s => s.CantidadFisica - s.CantidadReservada - s.CantidadNoApta)
-                .FirstOrDefaultAsync(ct);
-
-            if (stock is null)
+            if (venta.Tipo == "pedido")
             {
-                await transaccion.RollbackAsync(ct);
-                return Resultado<VentaDetalleResponse>.Conflicto("existencias_insuficientes",
-                    $"No hay existencias del formato {detalle.FormatoId} en el lote {detalle.LoteId}.");
+                var pendientes = detalle.CantidadPaquetes;
+                var reservas = reservasPedido.Where(r => r.LoteId == detalle.LoteId && r.FormatoId == detalle.FormatoId).ToList();
+                foreach (var reserva in reservas)
+                {
+                    if (pendientes == 0) break;
+                    var stock = await db.StocksLote.FirstOrDefaultAsync(s => s.LoteId == reserva.LoteId && s.FormatoId == reserva.FormatoId && s.AlmacenamientoId == reserva.AlmacenamientoId, ct);
+                    var toma = Math.Min(reserva.CantidadPaquetes, pendientes);
+                    if (stock is null || stock.CantidadFisica < toma || stock.CantidadReservada < toma)
+                    {
+                        await transaccion.RollbackAsync(ct);
+                        return Resultado<VentaDetalleResponse>.Conflicto("reserva_inconsistente", "La reserva del pedido ya no coincide con las existencias.");
+                    }
+                    stock.CantidadFisica -= toma; stock.CantidadReservada -= toma; stock.FechaUltimaActualizacion = ahora; pendientes -= toma;
+                    reserva.CantidadPaquetes -= toma;
+                    if (reserva.CantidadPaquetes == 0) reserva.Estado = "consumida";
+                    db.MovimientosInventario.Add(new MovimientoInventario { Tipo = "venta", FechaHora = ahora, LoteId = detalle.LoteId,
+                        FormatoId = detalle.FormatoId, AlmacenamientoOrigenId = stock.AlmacenamientoId, Cantidad = toma,
+                        Motivo = "Salida de reserva por entrega", EmpleadoId = empleadoId, OperacionOrigen = "venta", OperacionOrigenId = venta.VentaId });
+                }
+                if (pendientes > 0)
+                {
+                    await transaccion.RollbackAsync(ct);
+                    return Resultado<VentaDetalleResponse>.Conflicto("reserva_insuficiente", "La venta supera las unidades reservadas para el pedido.");
+                }
             }
-
-            var disponible = stock.CantidadFisica - stock.CantidadReservada - stock.CantidadNoApta;
-            if (disponible < detalle.CantidadPaquetes)
+            else
             {
-                await transaccion.RollbackAsync(ct);
-                return Resultado<VentaDetalleResponse>.Conflicto("existencias_insuficientes",
-                    $"Solo hay {disponible} paquetes del formato {detalle.FormatoId} en el lote {detalle.LoteId}.");
+                var stock = await db.StocksLote
+                    .Where(s => s.LoteId == detalle.LoteId && s.FormatoId == detalle.FormatoId)
+                    .Where(s => s.CantidadFisica - s.CantidadReservada - s.CantidadNoApta > 0)
+                    .OrderByDescending(s => s.CantidadFisica - s.CantidadReservada - s.CantidadNoApta)
+                    .FirstOrDefaultAsync(ct);
+                var disponible = stock is null ? 0 : stock.CantidadFisica - stock.CantidadReservada - stock.CantidadNoApta;
+                if (stock is null || disponible < detalle.CantidadPaquetes)
+                {
+                    await transaccion.RollbackAsync(ct);
+                    return Resultado<VentaDetalleResponse>.Conflicto("existencias_insuficientes",
+                        $"Solo hay {disponible} paquetes del formato {detalle.FormatoId} en el lote {detalle.LoteId}.");
+                }
+                stock.CantidadFisica -= detalle.CantidadPaquetes; stock.FechaUltimaActualizacion = ahora;
+                db.MovimientosInventario.Add(new MovimientoInventario { Tipo = "venta", FechaHora = ahora, LoteId = detalle.LoteId,
+                    FormatoId = detalle.FormatoId, AlmacenamientoOrigenId = stock.AlmacenamientoId, Cantidad = detalle.CantidadPaquetes,
+                    Motivo = "Salida por venta", EmpleadoId = empleadoId, OperacionOrigen = "venta", OperacionOrigenId = venta.VentaId });
             }
-
-            stock.CantidadFisica -= detalle.CantidadPaquetes;
-            stock.FechaUltimaActualizacion = ahora;
-
-            db.MovimientosInventario.Add(new MovimientoInventario
-            {
-                Tipo = "venta",
-                FechaHora = ahora,
-                LoteId = detalle.LoteId,
-                FormatoId = detalle.FormatoId,
-                AlmacenamientoOrigenId = stock.AlmacenamientoId,
-                Cantidad = detalle.CantidadPaquetes,
-                Motivo = "Salida por venta",
-                EmpleadoId = empleadoId,
-                OperacionOrigen = "venta",
-                OperacionOrigenId = venta.VentaId
-            });
         }
 
         venta.Estado = "confirmada";
@@ -546,6 +597,19 @@ public sealed class VentaServicio(BajoCeroDbContext db, AuditoriaService auditor
             });
         }
 
+        await db.SaveChangesAsync(ct);
+        var facturaEmitida = await db.Facturas.FirstAsync(f => f.VentaId == venta.VentaId, ct);
+        var clienteComprobante = await db.Clientes.FirstOrDefaultAsync(c => c.ClienteId == venta.ClienteId, ct);
+        if (clienteComprobante is not null)
+        {
+            var canal = clienteComprobante.PreferidoCanal == "whatsapp" ? "whatsapp" : "correo";
+            var destino = canal == "whatsapp" ? clienteComprobante.Telefono : clienteComprobante.Correo;
+            if (!string.IsNullOrWhiteSpace(destino)) db.EnviosComprobante.Add(new EnvioComprobante
+            {
+                ComprobanteId = facturaEmitida.ComprobanteId, Canal = canal, Destino = destino,
+                FechaHora = ahora, Resultado = "pendiente", Intentos = 0
+            });
+        }
         await db.SaveChangesAsync(ct);
         await transaccion.CommitAsync(ct);
 
@@ -832,9 +896,15 @@ public sealed class VentaServicio(BajoCeroDbContext db, AuditoriaService auditor
             .Where(p => p.VentaId == venta.VentaId && p.Estado == "confirmado")
             .SumAsync(p => (decimal?)p.Importe, ct) ?? 0m;
 
-        venta.EstadoPago = pagado <= 0
+        var pagoIds = await db.Pagos.Where(p => p.VentaId == venta.VentaId).Select(p => p.PagoId).ToListAsync(ct);
+        var reembolsado = await db.Reembolsos.Where(r => r.Estado == "confirmado" && pagoIds.Contains(r.PagoId)).SumAsync(r => (decimal?)r.Importe, ct) ?? 0m;
+        var pagadoNeto = Math.Max(0m, pagado - reembolsado);
+        venta.EstadoPago = pagadoNeto <= 0
             ? "pendiente"
-            : pagado >= venta.Total ? "pagado" : "parcial";
+            : pagadoNeto >= venta.Total ? "pagado" : "parcial";
+
+        var invoice = await db.Facturas.FirstOrDefaultAsync(f => f.VentaId == venta.VentaId, ct);
+        if (invoice is not null) invoice.EstadoPago = venta.EstadoPago;
 
         await db.SaveChangesAsync(ct);
     }
@@ -929,7 +999,7 @@ public sealed class VentaServicio(BajoCeroDbContext db, AuditoriaService auditor
             venta.Total,
             pagado,
             reembolsado,
-            venta.Total - pagado - reembolsado,
+            Math.Max(0m, venta.Total - pagado + reembolsado),
             venta.Estado,
             venta.EstadoPago,
             venta.FechaVencimientoPago,

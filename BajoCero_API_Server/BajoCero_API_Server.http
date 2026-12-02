@@ -1,6 +1,31 @@
 @host = http://localhost:5130
+
+# Empleado administrador creado con /api/setup/administrador
 @empleadoId = 1
 @clienteId = 1
+@rolId = 3
+@proveedorId = 1
+@almacenId = 1
+@insumoId = 1
+@productoId = 1
+@formatoId = 1
+@loteId = 1
+@pedidoCompraId = 1
+@ordenId = 1
+@ventaId = 1
+@pagoId = 1
+@tipoActivoId = 1
+@prestamoId = 1
+@cargoId = 1
+@promocionId = 1
+@direccionId = 1
+@alertaId = 1
+
+###
+### Los endpoints de personal llevan el header X-Empleado-Id.
+### Los del portal del cliente (/api/clientes/yo/...) llevan X-Cliente-Id.
+### Login, salud, setup y autorregistro son publicos (sin header).
+###
 
 ### ---------------------------------------------------------------
 ### Sistema
@@ -9,10 +34,15 @@
 ### Estado del servicio y de la base de datos
 GET {{host}}/api/salud
 
-### Estado de la configuracion inicial
+
+### ---------------------------------------------------------------
+### Configuracion inicial
+### ---------------------------------------------------------------
+
+### Indica si ya existe un administrador activo y cuantos roles/permisos hay registrados
 GET {{host}}/api/setup/estado
 
-### Crear el primer administrador (solo funciona una vez)
+### Crea el primer administrador del sistema
 POST {{host}}/api/setup/administrador
 Content-Type: application/json
 
@@ -27,11 +57,12 @@ Content-Type: application/json
   "telefono": "70000000"
 }
 
+
 ### ---------------------------------------------------------------
 ### RF04 - Inicio de sesion
 ### ---------------------------------------------------------------
 
-### Login de empleado
+### Valida las credenciales de un cliente o de un empleado
 POST {{host}}/api/auth/login
 Content-Type: application/json
 
@@ -40,6 +71,10 @@ Content-Type: application/json
   "contrasena": "Admin2026!",
   "tipo": "empleado"
 }
+
+### Devuelve el actor resuelto desde los headers X-Empleado-Id / X-Cliente-Id
+GET {{host}}/api/auth/contexto
+X-Empleado-Id: {{empleadoId}}
 
 ### Login de cliente
 POST {{host}}/api/auth/login
@@ -51,112 +86,96 @@ Content-Type: application/json
   "tipo": "cliente"
 }
 
-### Login sin indicar tipo (autodetecta)
-POST {{host}}/api/auth/login
-Content-Type: application/json
-
-{
-  "usuario": "admin",
-  "contrasena": "Admin2026!"
-}
-
-### Actor actual segun headers
-GET {{host}}/api/auth/contexto
-X-Empleado-Id: {{empleadoId}}
 
 ### ---------------------------------------------------------------
 ### RF02 - Roles y permisos
 ### ---------------------------------------------------------------
 
-### Listar roles
+### Lista los roles con su cantidad de permisos y empleados vigentes (permiso roles.leer)
 GET {{host}}/api/roles
 X-Empleado-Id: {{empleadoId}}
 
-### Detalle de un rol
-GET {{host}}/api/roles/2
-X-Empleado-Id: {{empleadoId}}
-
-### Catalogo de permisos
-GET {{host}}/api/permisos
-X-Empleado-Id: {{empleadoId}}
-
-### Crear un rol
+### Crea un rol con su conjunto inicial de permisos (permiso roles.crear)
 POST {{host}}/api/roles
 X-Empleado-Id: {{empleadoId}}
 Content-Type: application/json
 
 {
-  "nombre": "prueva",
-  "descripcion": "Prueba hecha el 5/11/2026",
-  "permisos": ["clientes.leer", "clientes.historial.leer"]
+  "nombre": "supervisor",
+  "descripcion": "Supervisa la atencion de clientes",
+  "permisos": [
+    "clientes.leer",
+    "clientes.historial.leer"
+  ]
 }
 
-### Reemplazar los permisos de un rol
-PUT {{host}}/api/roles/4/permisos
+### Detalle de un rol con sus permisos (permiso roles.leer)
+GET {{host}}/api/roles/{{rolId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Actualiza descripcion y estado de un rol (permiso roles.actualizar)
+PUT {{host}}/api/roles/{{rolId}}
 X-Empleado-Id: {{empleadoId}}
 Content-Type: application/json
 
 {
-  "permisos": ["clientes.leer"]
+  "descripcion": "Supervision de clientes y ventas",
+  "estado": "activo"
 }
 
+### Reemplaza los permisos de un rol (permiso roles.actualizar)
+PUT {{host}}/api/roles/{{rolId}}/permisos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "permisos": [
+    "clientes.leer"
+  ]
+}
+
+### Catalogo de permisos disponibles (permiso roles.leer)
+GET {{host}}/api/permisos
+X-Empleado-Id: {{empleadoId}}
+
+
 ### ---------------------------------------------------------------
-### RF01 - Registro de empleados
+### RF01 / RF03 - Empleados y desactivacion
 ### ---------------------------------------------------------------
 
-### Crear empleado con rol vendedor (rolId 3)
+### Registra un empleado con su cuenta y los roles indicados (permiso empleados.crear)
 POST {{host}}/api/empleados
 X-Empleado-Id: {{empleadoId}}
 Content-Type: application/json
 
 {
-  "nombreUsuario": "vendedor1",
-  "contrasena": "Vende2026!",
+  "nombreUsuario": "cajero1",
+  "contrasena": "Cajero2026!",
   "nombres": "Luis",
   "apellidos": "Mamani",
   "ci": "87654321",
   "telefono": "71111111",
   "correo": "luis@bajocero.bo",
-  "roles": [{ "rolId": 3 }]
+  "perfilFotoUrl": null,
+  "ingresoFecha": "2026-11-16",
+  "roles": [
+    {
+      "rolId": {{rolId}}
+    }
+  ]
 }
 
-### Listar empleados
-GET {{host}}/api/empleados?pagina=1&tamano=20
+### Lista empleados con sus roles vigentes (permiso empleados.leer)
+# filtros opcionales: texto, estado
+GET {{host}}/api/empleados?rolId={{rolId}}&pagina=1&tamano=10
 X-Empleado-Id: {{empleadoId}}
 
-### Detalle de un empleado
-GET {{host}}/api/empleados/2
+### Detalle de un empleado, con historial de roles
+GET {{host}}/api/empleados/{{empleadoId}}
 X-Empleado-Id: {{empleadoId}}
 
-### Asignar un rol con vigencia (la fecha fin es exclusiva)
-POST {{host}}/api/empleados/2/roles
-X-Empleado-Id: {{empleadoId}}
-Content-Type: application/json
-
-{
-  "rolId": 2,
-  "fechaFin": "2026-12-31"
-}
-
-### Historial de roles del empleado
-GET {{host}}/api/empleados/2/roles
-X-Empleado-Id: {{empleadoId}}
-
-### Cerrar la vigencia de un rol
-PUT {{host}}/api/empleados/2/roles/2
-X-Empleado-Id: {{empleadoId}}
-Content-Type: application/json
-
-{
-  "fechaFin": "2026-11-05"
-}
-
-### ---------------------------------------------------------------
-### RF03 - Desactivacion de cuentas
-### ---------------------------------------------------------------
-
-### Desactivar empleado
-POST {{host}}/api/empleados/2/desactivar
+### Desactiva la cuenta y el empleado (permiso empleados.desactivar)
+POST {{host}}/api/empleados/{{empleadoId}}/desactivar
 X-Empleado-Id: {{empleadoId}}
 Content-Type: application/json
 
@@ -164,46 +183,56 @@ Content-Type: application/json
   "motivo": "Fin de contrato"
 }
 
-### Con el empleado desactivado, su header deja de funcionar (403 cuenta_inactiva)
-GET {{host}}/api/roles
-X-Empleado-Id: 2
-
-### Reactivar cuenta
-POST {{host}}/api/empleados/2/reactivar
+### Reactiva la cuenta de un empleado (permiso empleados.desactivar)
+POST {{host}}/api/empleados/{{empleadoId}}/reactivar
 X-Empleado-Id: {{empleadoId}}
 
+### Historial de roles de un empleado, con fechas de vigencia
+GET {{host}}/api/empleados/{{empleadoId}}/roles
+X-Empleado-Id: {{empleadoId}}
+
+### Asigna un rol a un empleado (permiso roles.asignar)
+POST {{host}}/api/empleados/{{empleadoId}}/roles
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "rolId": {{rolId}},
+  "fechaInicio": "2026-11-16",
+  "fechaFin": "2026-12-31"
+}
+
+### Cierra la vigencia de un rol sin borrar el historial (permiso roles.asignar)
+PUT {{host}}/api/empleados/{{empleadoId}}/roles/{{rolId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "fechaFin": "2026-11-30"
+}
+
+
 ### ---------------------------------------------------------------
-### RF28 - Registro de clientes
+### RF28 - Registro y consulta de clientes
 ### ---------------------------------------------------------------
 
-### Autorregistro web de cliente particular
+### Autorregistro web de un cliente particular o empresa
 POST {{host}}/api/clientes/autorregistro
 Content-Type: application/json
 
 {
   "tipo": "particular",
-  "nombreUsuario": "cliente.demo",
+  "nombreUsuario": "cliente.demo2",
   "contrasena": "Cliente2026!",
   "razonSocial": "Maria Lopez",
-  "ci": "55556666",
+  "ci": "55556677",
+  "nit": null,
   "telefono": "72222222",
-  "correo": "maria@correo.bo"
+  "correo": "maria@correo.bo",
+  "preferidoCanal": "correo"
 }
 
-### Autorregistro web de empresa
-POST {{host}}/api/clientes/autorregistro
-Content-Type: application/json
-
-{
-  "tipo": "empresa",
-  "nombreUsuario": "empresa.demo",
-  "contrasena": "Empresa2026!",
-  "razonSocial": "Comercial El Sol SRL",
-  "nit": "1020304050",
-  "correo": "compras@elsol.bo"
-}
-
-### Registro interno por un empleado (permiso clientes.crear)
+### Registro interno de un cliente (permiso clientes.crear)
 POST {{host}}/api/clientes
 X-Empleado-Id: {{empleadoId}}
 Content-Type: application/json
@@ -211,40 +240,891 @@ Content-Type: application/json
 {
   "tipo": "particular",
   "nombreUsuario": "cliente.interno",
-  "contrasena": "Interno2026!",
-  "razonSocial": "Pedro Rojas",
+  "contrasena": "Cliente2026!",
+  "razonSocial": "Maria Lopez",
   "ci": "44443333",
-  "telefono": "73333333"
+  "nit": null,
+  "telefono": "72222222",
+  "correo": null,
+  "preferidoCanal": "correo"
 }
 
-### Listar clientes
-GET {{host}}/api/clientes?texto=maria&pagina=1&tamano=20
+### Lista clientes con busqueda y paginacion (permiso clientes.leer)
+# filtros opcionales: texto, estado, tipo
+GET {{host}}/api/clientes?pagina=1&tamano=10
 X-Empleado-Id: {{empleadoId}}
 
-### Detalle de un cliente
-GET {{host}}/api/clientes/1
+### Obtiene un cliente por id (permiso clientes.leer o el propio cliente)
+GET {{host}}/api/clientes/{{clienteId}}
 X-Empleado-Id: {{empleadoId}}
+
+### Autorregistro web de empresa
+POST {{host}}/api/clientes/autorregistro
+Content-Type: application/json
+
+{
+  "tipo": "empresa",
+  "nombreUsuario": "empresa.demo2",
+  "contrasena": "Empresa2026!",
+  "razonSocial": "Comercial El Sol SRL",
+  "ci": null,
+  "nit": "1020304050",
+  "telefono": null,
+  "correo": "compras@elsol.bo",
+  "preferidoCanal": "correo"
+}
+
+
+### ---------------------------------------------------------------
+### RF29 - Actualizacion de datos y direcciones
+### ---------------------------------------------------------------
+
+### Actualiza los datos del cliente (permiso clientes.actualizar)
+PUT {{host}}/api/clientes/{{clienteId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "razonSocial": "Maria Lopez de Perez",
+  "ci": "55556677",
+  "nit": null,
+  "telefono": "72223333",
+  "correo": "maria@correo.bo",
+  "preferidoCanal": "whatsapp",
+  "estado": "activo"
+}
+
+### Direcciones de entrega guardadas del cliente (permiso clientes.leer)
+GET {{host}}/api/clientes/{{clienteId}}/direcciones
+X-Empleado-Id: {{empleadoId}}
+
+### Registra una direccion de entrega (permiso clientes.actualizar)
+POST {{host}}/api/clientes/{{clienteId}}/direcciones
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "alias": "Casa",
+  "direccion": "Av. America 1234",
+  "referencias": "Frente al parque",
+  "latitud": -17.3895,
+  "longitud": -66.1568,
+  "contactoRecepcion": "Maria Lopez",
+  "telefonoRecepcion": "72222222",
+  "zonaId": 1,
+  "estado": "activa"
+}
+
+### Actualiza una direccion de entrega (permiso clientes.actualizar)
+PUT {{host}}/api/clientes/{{clienteId}}/direcciones/{{direccionId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "alias": "Casa",
+  "direccion": "Av. America 1234",
+  "referencias": "Frente al parque",
+  "latitud": -17.3895,
+  "longitud": -66.1568,
+  "contactoRecepcion": "Maria Lopez",
+  "telefonoRecepcion": "72222222",
+  "zonaId": 1,
+  "estado": "activa"
+}
+
 
 ### ---------------------------------------------------------------
 ### RF30 - Historial del cliente
 ### ---------------------------------------------------------------
 
-### Historial propio (cliente)
+### Resumen del historial del cliente autenticado por header X-Cliente-Id
 GET {{host}}/api/clientes/yo/historial
 X-Cliente-Id: {{clienteId}}
 
-### Compras propias con filtros
-GET {{host}}/api/clientes/yo/historial/compras?desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=20
+### Compras del cliente autenticado, paginadas y filtrables por fecha y estado
+# filtros opcionales: estado
+GET {{host}}/api/clientes/yo/historial/compras?desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=10
 X-Cliente-Id: {{clienteId}}
 
-### Pedidos propios filtrados por estado
-GET {{host}}/api/clientes/yo/historial/pedidos?estado=cancelado
+### Pedidos del cliente autenticado, paginados y filtrables por fecha y estado
+# filtros opcionales: estado
+GET {{host}}/api/clientes/yo/historial/pedidos?desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=10
 X-Cliente-Id: {{clienteId}}
 
-### Historial de un cliente consultado por un empleado
-GET {{host}}/api/clientes/1/historial
+### Resumen del historial de un cliente (permiso clientes.historial.leer)
+GET {{host}}/api/clientes/{{clienteId}}/historial
 X-Empleado-Id: {{empleadoId}}
 
-### Compras de un cliente consultadas por un empleado
-GET {{host}}/api/clientes/1/historial/compras
+### Compras de un cliente (permiso clientes.historial.leer)
+# filtros opcionales: estado
+GET {{host}}/api/clientes/{{clienteId}}/historial/compras?desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Pedidos de un cliente (permiso clientes.historial.leer)
+# filtros opcionales: estado
+GET {{host}}/api/clientes/{{clienteId}}/historial/pedidos?desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+
+### ---------------------------------------------------------------
+### RF06 / RF07 - Proveedores
+### ---------------------------------------------------------------
+
+### Lista proveedores con filtro por texto y estado (permiso proveedores.leer)
+# filtros opcionales: texto, estado
+GET {{host}}/api/proveedores?pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra un proveedor con sus telefonos (permiso proveedores.crear)
+POST {{host}}/api/proveedores
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "razonSocial": "Distribuidora Andina SRL",
+  "nit": "1020304050",
+  "direccion": "Av. Blanco Galindo 123, Cochabamba",
+  "nombreContacto": "Carlos Perez",
+  "correo": "ventas@andina.bo",
+  "telefonos": [
+    "4412345",
+    "70000000"
+  ]
+}
+
+### Detalle de un proveedor (permiso proveedores.leer)
+GET {{host}}/api/proveedores/{{proveedorId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Actualiza un proveedor sin afectar las compras asociadas (permiso proveedores.actualizar)
+PUT {{host}}/api/proveedores/{{proveedorId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "razonSocial": "Distribuidora Andina SRL",
+  "nit": "1020304050",
+  "direccion": "Av. Blanco Galindo 456, Cochabamba",
+  "nombreContacto": "Carlos Perez",
+  "correo": "ventas@andina.bo",
+  "telefonos": [
+    "4412345",
+    "70000000"
+  ],
+  "estado": "activo"
+}
+
+
+### ---------------------------------------------------------------
+### RF101 - Almacenes
+### ---------------------------------------------------------------
+
+### Lista los almacenes con filtro por texto, tipo y estado (permiso almacenes.leer)
+# filtros opcionales: texto, tipo, estado
+GET {{host}}/api/almacenes?pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra un almacen (permiso almacenes.crear)
+POST {{host}}/api/almacenes
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Camara de congelado 1",
+  "tipo": "refrigerado",
+  "descripcion": "Almacen principal de producto terminado",
+  "direccionReferencia": "Planta baja, sector norte",
+  "capacidad": 500
+}
+
+### Detalle de un almacen (permiso almacenes.leer)
+GET {{host}}/api/almacenes/{{almacenId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Actualiza un almacen (permiso almacenes.actualizar)
+PUT {{host}}/api/almacenes/{{almacenId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Camara de congelado 1",
+  "tipo": "refrigerado",
+  "descripcion": "Almacen principal de producto terminado",
+  "direccionReferencia": "Planta baja, sector norte",
+  "capacidad": 600,
+  "estado": "activo"
+}
+
+
+### ---------------------------------------------------------------
+### RF08 / RF09 - Insumos
+### ---------------------------------------------------------------
+
+### Lista insumos con su existencia total y alerta de minimo (permiso insumos.leer)
+# filtros opcionales: texto, estado
+GET {{host}}/api/insumos?bajoMinimo=true&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra un insumo y su ubicacion inicial por almacen (permiso insumos.crear)
+POST {{host}}/api/insumos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Leche entera",
+  "descripcion": "Leche entera refrigerada",
+  "imagenUrl": null,
+  "unidadMedida": "litro",
+  "nivelMinimo": 50,
+  "almacenamientoIds": [
+    {{almacenId}}
+  ]
+}
+
+### Detalle de un insumo con sus existencias por almacen (permiso insumos.leer)
+GET {{host}}/api/insumos/{{insumoId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Actualiza un insumo sin tocar existencias ni movimientos (permiso insumos.actualizar)
+PUT {{host}}/api/insumos/{{insumoId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Leche entera",
+  "descripcion": "Leche entera refrigerada",
+  "imagenUrl": null,
+  "unidadMedida": "litro",
+  "nivelMinimo": 60,
+  "estado": "activo"
+}
+
+
+### ---------------------------------------------------------------
+### RF19 / RF20 - Productos y formatos
+### ---------------------------------------------------------------
+
+### Lista productos con su disponibilidad total (permiso productos.leer)
+# filtros opcionales: texto, categoria, estado
+GET {{host}}/api/productos?soloDisponibles=true&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra un producto (permiso productos.crear)
+POST {{host}}/api/productos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Helado de fresa",
+  "descripcion": "Pote de helado de fresa",
+  "categoria": "Helado",
+  "presentacion": "Pote 1 L",
+  "unidadVenta": "unidad",
+  "pesoUnitario": 1,
+  "precio": 35,
+  "imagenUrl": null,
+  "nivelMinimo": 5,
+  "sujetoVencimiento": true,
+  "plazoAlertaVencimiento": 30,
+  "esRetornable": false
+}
+
+### Categorias registradas, para filtros del frontend (permiso productos.leer)
+GET {{host}}/api/productos/categorias
+X-Empleado-Id: {{empleadoId}}
+
+### Detalle de un producto con sus formatos y existencias (permiso productos.leer)
+GET {{host}}/api/productos/{{productoId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Actualiza un producto sin tocar existencias ni ventas anteriores (permiso productos.actualizar)
+PUT {{host}}/api/productos/{{productoId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Helado de fresa",
+  "descripcion": "Pote de helado de fresa",
+  "categoria": "Helado",
+  "presentacion": "Pote 1 L",
+  "unidadVenta": "unidad",
+  "pesoUnitario": 1,
+  "precio": 38,
+  "imagenUrl": null,
+  "nivelMinimo": 5,
+  "sujetoVencimiento": true,
+  "plazoAlertaVencimiento": 30,
+  "esRetornable": false,
+  "estado": "activo"
+}
+
+### Formatos de empaque de un producto (permiso formatos.leer)
+GET {{host}}/api/productos/{{productoId}}/formatos
+X-Empleado-Id: {{empleadoId}}
+
+### Registra un formato de empaque (permiso formatos.crear)
+POST {{host}}/api/productos/{{productoId}}/formatos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Caja x6",
+  "unidadesPorPaquete": 6,
+  "pesoPaquete": 6,
+  "precioPaquete": 180
+}
+
+### Actualiza un formato de empaque (permiso formatos.actualizar)
+PUT {{host}}/api/productos/{{productoId}}/formatos/{{formatoId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Caja x6",
+  "unidadesPorPaquete": 6,
+  "pesoPaquete": 6,
+  "precioPaquete": 190,
+  "estado": "activo"
+}
+
+
+### ---------------------------------------------------------------
+### RF10 / RF11 - Compras y recepcion
+### ---------------------------------------------------------------
+
+### Lista compras por proveedor, estado y fechas (permiso compras.leer)
+# filtros opcionales: estado
+GET {{host}}/api/compras?proveedorId={{proveedorId}}&desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra una compra de insumos a un proveedor (permiso compras.crear)
+POST {{host}}/api/compras
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "proveedorId": {{proveedorId}},
+  "fechaPedido": "2026-11-16",
+  "fechaRecepcionEsperada": "2026-11-20",
+  "observaciones": "Compra mensual de insumos",
+  "lineas": [
+    {
+      "insumoId": {{insumoId}},
+      "cantidad": 100,
+      "costoUnitario": 6.5
+    }
+  ]
+}
+
+### Detalle de una compra con cantidades recibidas y pendientes (permiso compras.leer)
+GET {{host}}/api/compras/{{pedidoCompraId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Recepciones registradas de una compra (permiso compras.leer)
+GET {{host}}/api/compras/{{pedidoCompraId}}/recepciones
+X-Empleado-Id: {{empleadoId}}
+
+### Registra una recepcion total o parcial e incrementa existencias (permiso compras.recibir)
+POST {{host}}/api/compras/{{pedidoCompraId}}/recepciones
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "observaciones": "Recepcion parcial conforme",
+  "lineas": [
+    {
+      "insumoId": {{insumoId}},
+      "almacenamientoId": {{almacenId}},
+      "cantidad": 100
+    }
+  ]
+}
+
+
+### ---------------------------------------------------------------
+### RF12 - Recetas
+### ---------------------------------------------------------------
+
+### Receta del producto con su costo estimado por unidad (permiso produccion.leer)
+GET {{host}}/api/productos/{{productoId}}/receta
+X-Empleado-Id: {{empleadoId}}
+
+### Reemplaza la receta: insumos y cantidades por unidad (permiso produccion.crear)
+PUT {{host}}/api/productos/{{productoId}}/receta
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "lineas": [
+    {
+      "insumoId": {{insumoId}},
+      "cantidadPorUnidad": 0.25
+    }
+  ]
+}
+
+
+### ---------------------------------------------------------------
+### RF13 a RF18 - Produccion
+### ---------------------------------------------------------------
+
+### Calcula los insumos requeridos para una cantidad de producto (permiso produccion.leer)
+GET {{host}}/api/produccion/requerimientos?productoId={{productoId}}&cantidad=1
+X-Empleado-Id: {{empleadoId}}
+
+### Lista ordenes de produccion por producto y estado (permiso produccion.leer)
+# filtros opcionales: estado
+GET {{host}}/api/produccion/ordenes?productoId={{productoId}}&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra una orden con su lote unico y los insumos previstos (permiso produccion.crear)
+POST {{host}}/api/produccion/ordenes
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "productoId": {{productoId}},
+  "cantidadPlanificada": 100,
+  "observaciones": "Lote de prueba"
+}
+
+### Detalle de una orden con consumos, lotes y costos (permiso produccion.leer)
+GET {{host}}/api/produccion/ordenes/{{ordenId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Valida existencias y marca la orden en proceso (permiso produccion.ejecutar)
+POST {{host}}/api/produccion/ordenes/{{ordenId}}/iniciar
+X-Empleado-Id: {{empleadoId}}
+
+### Registra el consumo real de insumos y descuenta existencias (permiso produccion.ejecutar)
+POST {{host}}/api/produccion/ordenes/{{ordenId}}/consumos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "lineas": [
+    {
+      "insumoId": {{insumoId}},
+      "almacenamientoId": {{almacenId}},
+      "cantidad": 25
+    }
+  ]
+}
+
+### Registra resultados, perdidas, ingreso de lotes y costos (permiso produccion.ejecutar)
+POST {{host}}/api/produccion/ordenes/{{ordenId}}/resultados
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "cantidadObtenida": 100,
+  "cantidadAprobada": 98,
+  "perdidas": [
+    {
+      "motivo": "Rotura de envase",
+      "cantidad": 2
+    }
+  ],
+  "fechaElaboracion": "2026-11-16",
+  "fechaVencimiento": "2027-01-15",
+  "distribucion": [
+    {
+      "formatoId": {{formatoId}},
+      "almacenamientoId": {{almacenId}},
+      "cantidadPaquetes": 16
+    }
+  ],
+  "almacenamientoId": {{almacenId}}
+}
+
+
+### ---------------------------------------------------------------
+### RF23 a RF27 - Inventario
+### ---------------------------------------------------------------
+
+### Existencias por lote, formato y almacen (permiso inventario.leer)
+GET {{host}}/api/inventario/existencias?productoId={{productoId}}&loteId={{loteId}}&formatoId={{formatoId}}&almacenamientoId={{almacenId}}&soloDisponibles=true&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Lotes con su disponibilidad y vencimiento (permiso inventario.leer)
+# filtros opcionales: estado
+GET {{host}}/api/inventario/lotes?productoId={{productoId}}&vencidos=true&proximosAVencer=true&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Kardex de movimientos de inventario (permiso inventario.leer)
+# filtros opcionales: tipo
+GET {{host}}/api/inventario/movimientos?insumoId={{insumoId}}&productoId={{productoId}}&desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Propone lotes por vencimiento proximo para cubrir una cantidad (permiso inventario.leer)
+GET {{host}}/api/inventario/seleccion-lotes?formatoId={{formatoId}}&cantidad=1&almacenamientoId={{almacenId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Ajusta existencias de un insumo en un almacen (permiso inventario.ajustar)
+POST {{host}}/api/inventario/ajustes/insumo
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "insumoId": {{insumoId}},
+  "almacenamientoId": {{almacenId}},
+  "cantidadResultante": 120,
+  "motivo": "Conteo fisico mensual"
+}
+
+### Ajusta existencias de un lote por formato y almacen (permiso inventario.ajustar)
+POST {{host}}/api/inventario/ajustes/producto
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "loteId": {{loteId}},
+  "formatoId": {{formatoId}},
+  "almacenamientoId": {{almacenId}},
+  "cantidadResultante": 40,
+  "motivo": "Conteo fisico mensual"
+}
+
+### Marca como no aptas las unidades de un lote vencido (permiso inventario.ajustar)
+POST {{host}}/api/inventario/lotes/{{loteId}}/excluir
+X-Empleado-Id: {{empleadoId}}
+
+### Convierte paquetes de un formato a otro dentro del mismo lote (permiso inventario.convertir)
+POST {{host}}/api/inventario/conversiones
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "loteId": {{loteId}},
+  "formatoOrigenId": {{formatoId}},
+  "formatoDestinoId": 2,
+  "almacenamientoId": {{almacenId}},
+  "cantidadPaquetes": 1
+}
+
+
+### ---------------------------------------------------------------
+### RF21 / RF22 / RF24 - Alertas
+### ---------------------------------------------------------------
+
+### Lista alertas por tipo y estado (permiso alertas.leer)
+# filtros opcionales: tipo, estado
+GET {{host}}/api/alertas?pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Recalcula y crea alertas de minimos y vencimientos (permiso alertas.atender)
+POST {{host}}/api/alertas/generar
+X-Empleado-Id: {{empleadoId}}
+
+### Registra la atencion de una alerta con observacion (permiso alertas.atender)
+POST {{host}}/api/alertas/{{alertaId}}/atender
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "observacion": "Se repuso el stock minimo"
+}
+
+
+### ---------------------------------------------------------------
+### RF31 a RF37 - Ventas y pagos
+### ---------------------------------------------------------------
+
+### Lista ventas con su saldo (permiso ventas.leer)
+# filtros opcionales: estado, estadoPago
+GET {{host}}/api/ventas?clienteId={{clienteId}}&desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra una venta directa o el pendiente de un pedido (permiso ventas.crear)
+POST {{host}}/api/ventas
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "clienteId": {{clienteId}},
+  "tipo": "contado",
+  "pedidoClienteId": null,
+  "costoEnvio": 0,
+  "descuentoTotal": 0,
+  "lineas": [
+    {
+      "loteId": {{loteId}},
+      "formatoId": {{formatoId}},
+      "almacenamientoId": {{almacenId}},
+      "cantidadPaquetes": 2,
+      "precioUnitario": 90,
+      "descuentoLinea": 0
+    }
+  ],
+  "promociones": []
+}
+
+### Detalle de una venta con lineas, pagos y comprobante (permiso ventas.leer)
+GET {{host}}/api/ventas/{{ventaId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Confirma la venta, descuenta existencias y genera el comprobante (permiso ventas.confirmar)
+POST {{host}}/api/ventas/{{ventaId}}/confirmar
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "confirmarEntrega": true
+}
+
+### Pagos de una venta (permiso pagos.leer)
+GET {{host}}/api/ventas/{{ventaId}}/pagos
+X-Empleado-Id: {{empleadoId}}
+
+### Registra un pago total o parcial (permiso pagos.crear)
+POST {{host}}/api/ventas/{{ventaId}}/pagos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "importe": 180,
+  "medio": "efectivo",
+  "estado": "confirmado"
+}
+
+### Adjunta la imagen del comprobante de un pago QR (permiso pagos.crear)
+POST {{host}}/api/ventas/{{ventaId}}/pagos/{{pagoId}}/comprobante
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "imagenUrl": "https://ejemplo.com/comprobante-qr.jpg"
+}
+
+### Confirma o rechaza un pago QR pendiente (permiso pagos.revisar)
+POST {{host}}/api/ventas/{{ventaId}}/pagos/{{pagoId}}/revision
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "aprobar": true,
+  "motivo": null
+}
+
+### Comprobante digital de una venta confirmada (permiso ventas.leer)
+GET {{host}}/api/ventas/{{ventaId}}/comprobante
+X-Empleado-Id: {{empleadoId}}
+
+
+### ---------------------------------------------------------------
+### RF36 / RF37 - Credito de clientes
+### ---------------------------------------------------------------
+
+### Credito vigente del cliente (permiso credito.leer)
+GET {{host}}/api/clientes/{{clienteId}}/credito
+X-Empleado-Id: {{empleadoId}}
+
+### Habilita o suspende el credito conservando el historial (permiso credito.actualizar)
+PUT {{host}}/api/clientes/{{clienteId}}/credito
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "estado": "activo",
+  "limite": 500,
+  "plazoDias": 30,
+  "condiciones": "Pago a 30 dias sin interes"
+}
+
+### Deuda total, ventas adeudadas y pendientes de pedidos no entregados (permiso credito.leer)
+GET {{host}}/api/clientes/{{clienteId}}/saldos
+X-Empleado-Id: {{empleadoId}}
+
+
+### ---------------------------------------------------------------
+### RF39 a RF41 - Activos retornables
+### ---------------------------------------------------------------
+
+### Tipos de activos prestables con su valor de reposicion (permiso activos.leer)
+GET {{host}}/api/activos/tipos
+X-Empleado-Id: {{empleadoId}}
+
+### Registra un tipo de activo prestable (permiso activos.reponer)
+POST {{host}}/api/activos/tipos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Botellon 20 L",
+  "valorReposicion": 35,
+  "estado": "activo"
+}
+
+### Actualiza un tipo de activo (permiso activos.reponer)
+PUT {{host}}/api/activos/tipos/{{tipoActivoId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Botellon 20 L",
+  "valorReposicion": 35,
+  "estado": "activo"
+}
+
+### Lista prestamos por cliente, estado y vencimiento (permiso activos.leer)
+# filtros opcionales: estado
+GET {{host}}/api/activos/prestamos?clienteId={{clienteId}}&vencidos=true&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra la entrega en prestamo de botellones o dispensers (permiso activos.prestar)
+POST {{host}}/api/activos/prestamos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "clienteId": {{clienteId}},
+  "tipoActivoId": {{tipoActivoId}},
+  "cantidad": 2,
+  "fechaEntrega": "2026-11-16",
+  "plazoDevolucion": "2026-11-30"
+}
+
+### Detalle de un prestamo con devoluciones y cargos (permiso activos.leer)
+GET {{host}}/api/activos/prestamos/{{prestamoId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Devoluciones de un prestamo (permiso activos.leer)
+GET {{host}}/api/activos/prestamos/{{prestamoId}}/devoluciones
+X-Empleado-Id: {{empleadoId}}
+
+### Registra la devolucion de activos prestados (permiso activos.devolver)
+POST {{host}}/api/activos/prestamos/{{prestamoId}}/devoluciones
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "cantidad": 2,
+  "estadoActivo": "bueno"
+}
+
+### Genera el cargo de reposicion por activos no devueltos (permiso activos.reponer)
+POST {{host}}/api/activos/prestamos/{{prestamoId}}/reposiciones
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "cantidad": 1,
+  "importeUnitario": 35
+}
+
+### Cargos de reposicion por estado o cliente (permiso activos.leer)
+# filtros opcionales: estado
+GET {{host}}/api/activos/cargos?clienteId={{clienteId}}&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra el cobro de un cargo de reposicion (permiso activos.reponer)
+POST {{host}}/api/activos/cargos/{{cargoId}}/pagos
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "importe": 35,
+  "medio": "efectivo"
+}
+
+
+### ---------------------------------------------------------------
+### RF42 a RF44 - Promociones
+### ---------------------------------------------------------------
+
+### Lista promociones por estado o vigencia (permiso promociones.leer)
+# filtros opcionales: estado
+GET {{host}}/api/promociones?vigentes=true&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Registra una promocion con sus productos y reglas (permiso promociones.crear)
+POST {{host}}/api/promociones
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "2x1 en potes de 1 L",
+  "descripcion": "Promocion de temporada",
+  "tipoDescuento": "porcentaje",
+  "valorDescuento": 50,
+  "condiciones": "Valido solo los fines de semana",
+  "fechaInicio": "2026-11-16",
+  "fechaFin": "2026-12-31",
+  "combinable": false,
+  "productoIds": [
+    {{productoId}}
+  ]
+}
+
+### Detalle de una promocion con sus productos (permiso promociones.leer)
+GET {{host}}/api/promociones/{{promocionId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Actualiza una promocion sin alterar el historial de ventas (permiso promociones.actualizar)
+PUT {{host}}/api/promociones/{{promocionId}}
+X-Empleado-Id: {{empleadoId}}
+Content-Type: application/json
+
+{
+  "nombre": "2x1 en potes de 1 L",
+  "descripcion": "Promocion de temporada",
+  "tipoDescuento": "porcentaje",
+  "valorDescuento": 40,
+  "condiciones": "Valido solo los fines de semana",
+  "fechaInicio": "2026-11-16",
+  "fechaFin": "2026-12-31",
+  "combinable": false,
+  "estado": "activa",
+  "productoIds": [
+    {{productoId}}
+  ]
+}
+
+### Promociones vigentes aplicables a un producto (permiso promociones.leer)
+GET {{host}}/api/promociones/aplicables?productoId={{productoId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Promociones y descuentos aplicados a una venta (permiso promociones.leer)
+GET {{host}}/api/ventas/{{ventaId}}/promociones
+X-Empleado-Id: {{empleadoId}}
+
+
+### ---------------------------------------------------------------
+### RF77 a RF79 - Reportes
+### ---------------------------------------------------------------
+
+### Ventas confirmadas por periodo, producto, medio de pago y estado de cobro (permiso reportes.leer)
+GET {{host}}/api/reportes/ventas?desde=2026-01-01&hasta=2026-12-31&productoId={{productoId}}&clienteId={{clienteId}}
+X-Empleado-Id: {{empleadoId}}
+
+### Produccion, perdidas, costos y ganancia bruta por producto (permiso reportes.leer)
+GET {{host}}/api/reportes/produccion?desde=2026-01-01&hasta=2026-12-31
+X-Empleado-Id: {{empleadoId}}
+
+### Existencias por insumo, producto, lote, formato y almacen (permiso reportes.leer)
+GET {{host}}/api/reportes/inventario?almacenamientoId={{almacenId}}&productoId={{productoId}}
+X-Empleado-Id: {{empleadoId}}
+
+
+### ---------------------------------------------------------------
+### RF93 - Busqueda global
+### ---------------------------------------------------------------
+
+### Busca clientes, productos, ventas y pedidos; respeta los permisos del usuario
+# filtros opcionales: tipos
+GET {{host}}/api/busqueda?texto=a&limite=1
+X-Empleado-Id: {{empleadoId}}
+
+
+### ---------------------------------------------------------------
+### RF96 - Auditoria
+### ---------------------------------------------------------------
+
+### Consulta el registro de auditoria con filtros (permiso auditoria.leer)
+# filtros opcionales: entidad, operacion
+GET {{host}}/api/auditoria?empleadoId={{empleadoId}}&clienteId={{clienteId}}&desde=2026-01-01&hasta=2026-12-31&pagina=1&tamano=10
+X-Empleado-Id: {{empleadoId}}
+
+### Entidades registradas en la auditoria, para filtros (permiso auditoria.leer)
+GET {{host}}/api/auditoria/entidades
 X-Empleado-Id: {{empleadoId}}

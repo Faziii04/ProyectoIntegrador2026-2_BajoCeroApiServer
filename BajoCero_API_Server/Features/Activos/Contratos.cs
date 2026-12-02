@@ -13,7 +13,7 @@ public sealed record CrearPrestamoRequest(
     DateOnly? FechaEntrega,
     DateOnly? PlazoDevolucion);
 
-public sealed record RegistrarDevolucionRequest(int? Cantidad, string? EstadoActivo);
+public sealed record RegistrarDevolucionRequest(int? Cantidad, string? EstadoActivo, int? EntregaId = null);
 
 public sealed record RegistrarReposicionRequest(int? Cantidad, decimal? ImporteUnitario);
 

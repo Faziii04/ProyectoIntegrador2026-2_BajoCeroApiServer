@@ -15,6 +15,9 @@ using BajoCero.Api.Features.Inventario;
 using BajoCero.Api.Features.Productos;
 using BajoCero.Api.Features.Produccion;
 using BajoCero.Api.Features.Promociones;
+using BajoCero.Api.Features.Pedidos;
+using BajoCero.Api.Features.Reparto;
+using BajoCero.Api.Features.Notificaciones;
 using BajoCero.Api.Features.Proveedores;
 using BajoCero.Api.Features.Reportes;
 using BajoCero.Api.Features.Roles;
@@ -25,6 +28,10 @@ using BajoCero.Api.Servicios;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+
+
 
 var cadenaConexion = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Falta la cadena de conexion 'DefaultConnection' en appsettings.json.");
@@ -52,6 +59,7 @@ builder.Services.AddScoped<AlmacenServicio>();
 builder.Services.AddScoped<AuditoriaServicio>();
 builder.Services.AddScoped<AlertaServicio>();
 builder.Services.AddScoped<ReporteServicio>();
+builder.Services.AddScoped<ReporteExtendidoServicio>();
 builder.Services.AddScoped<ClienteActualizacionServicio>();
 builder.Services.AddScoped<CreditoServicio>();
 builder.Services.AddScoped<BusquedaServicio>();
@@ -60,6 +68,11 @@ builder.Services.AddScoped<AuthServicio>();
 builder.Services.AddScoped<ClienteServicio>();
 builder.Services.AddScoped<RolServicio>();
 builder.Services.AddScoped<EmpleadoServicio>();
+builder.Services.AddScoped<PedidoServicio>();
+builder.Services.AddScoped<RepartoServicio>();
+builder.Services.AddScoped<NotificacionServicio>();
+builder.Services.AddHttpClient("notifications", client => client.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddHostedService<NotificacionWorker>();
 builder.Services.AddScoped<SeguridadSeeder>();
 builder.Services.AddSingleton<GeneradorHash>();
 
@@ -70,6 +83,7 @@ builder.Services.AddCors(opciones => opciones.AddDefaultPolicy(politica =>
     politica.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -135,6 +149,10 @@ app.MapClienteActualizacionEndpoints();
 app.MapReporteEndpoints();
 app.MapBusquedaEndpoints();
 app.MapAuditoriaEndpoints();
+app.MapPedidoEndpoints();
+app.MapRepartoEndpoints();
+app.MapReporteExtendidoEndpoints();
+app.MapNotificacionEndpoints();
 
 await app.SembrarSeguridadAsync();
 

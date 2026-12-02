@@ -1,9 +1,9 @@
 # BajoCero API Server
 
 API REST en ASP.NET Core (.NET 10) sobre PostgreSQL, esquema `BajoCero`.
-Cubre el inicio de sesión de clientes y empleados, el registro de clientes y
-empleados, la gestión de roles/permisos con vigencia, la desactivación de cuentas
-y el historial de compras y pedidos del cliente.
+Cubre autenticación y control de acceso, operación interna (compras, producción,
+inventario, ventas, pagos, promociones y activos retornables), además de pedidos
+web, reservas, logística, reparto, notificaciones y reportes operativos.
 
 > Este proyecto es **solo el servidor de API**: no renderiza vistas ni sirve la web.
 > Un cliente web independiente consume estos endpoints JSON.
@@ -22,6 +22,8 @@ y el historial de compras y pedidos del cliente.
 | `ConnectionStrings:DefaultConnection` | Cadena de conexión a PostgreSQL. La base debe contener el esquema `BajoCero`. |
 | `Seed:EjecutarAlIniciar` | Si es `true`, al arrancar se siembran permisos y roles base que falten. |
 | `Setup:BootstrapToken` | Token para crear el primer administrador con `POST /api/setup/administrador`. |
+| `Notifications:WebhookUrl` | Webhook HTTP para despachar notificaciones y comprobantes pendientes. |
+| `Notifications:ApiKey` | Opcional; se envía como bearer token al webhook configurado. |
 
 La cadena de conexión actual apunta a la base `BajoCero` del servidor RDS del
 proyecto. Si se recrea la base, el esquema completo está en
@@ -88,6 +90,11 @@ en [`BajoCero_API_Server.http`](BajoCero_API_Server/BajoCero_API_Server.http).
 | RF02 Roles y permisos | `GET/POST /api/roles`, `PUT /api/roles/{id}`, `PUT /api/roles/{id}/permisos`, `GET /api/permisos`, `POST/PUT /api/empleados/{id}/roles` |
 | RF03 Desactivación de cuentas | `POST /api/empleados/{id}/desactivar`, `POST /api/empleados/{id}/reactivar` |
 | RF30 Historial del cliente | `GET /api/clientes/yo/historial[/compras|/pedidos]`, `GET /api/clientes/{id}/historial[...]` |
+| RF45–RF56 Catálogo y pedidos web | `/api/pedidos/catalogo`, `/cotizar`, `/api/pedidos`, seguimiento, estados, reservas, cancelación y retiro |
+| RF57–RF73 Cobertura y reparto | `/api/logistica/*`, `/api/reparto/entregas/*` |
+| RF75–RF76 Notificaciones y comprobantes | `/api/notificaciones/*` y cola vía `Notifications:WebhookUrl` |
+| RF77–RF89 Reportes | `/api/reportes/*` (exportación Excel incluida) |
+| RF90 Panel | `GET /api/panel` |
 
 ## Modelo de seguridad
 
@@ -105,7 +112,7 @@ en [`BajoCero_API_Server.http`](BajoCero_API_Server/BajoCero_API_Server.http).
 
 | Rol | Permisos |
 | --- | --- |
-| `administrador` | Todos (11) |
+| `administrador` | Todos los permisos registrados |
 | `gerente` | `empleados.leer`, `empleados.actualizar`, `roles.leer`, `roles.asignar`, `clientes.leer`, `clientes.historial.leer` |
 | `vendedor` | `clientes.crear`, `clientes.leer`, `clientes.historial.leer` |
 
@@ -138,6 +145,9 @@ BajoCero_API_Server/
 │   ├── Empleados/  RF01/RF03 registro, desactivación y roles del empleado
 │   ├── Roles/      RF02 roles y permisos
 │   ├── Historial/  RF30 compras y pedidos
+│   ├── Pedidos/    RF45–RF56 catálogo, pedidos, reservas y reembolsos
+│   ├── Reparto/    RF57–RF73 cobertura, flota, recorridos y entregas
+│   ├── Notificaciones/ RF75–RF76 cola de envíos y comprobantes
 │   └── Setup/      configuración inicial (primer administrador)
 ├── Seguridad/      hashing, actor por headers, permisos base
 ├── Servicios/      auditoría y siembra de seguridad

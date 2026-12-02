@@ -115,6 +115,11 @@ public sealed class MovimientoInventario
     public int? EmpleadoId { get; set; }
     public string? OperacionOrigen { get; set; }
     public long? OperacionOrigenId { get; set; }
+    public FormatoPaquete? Formato { get; set; }
+    public Insumo? Insumo { get; set; }
+    public Almacenamiento? AlmacenamientoOrigen { get; set; }
+    public Almacenamiento? AlmacenamientoDestino { get; set; }
+    public Empleado? Empleado { get; set; }
 }
 
 /// <summary>Ajuste confirmado sobre una existencia (tabla ajuste_inventario). RF23.</summary>
@@ -286,6 +291,8 @@ public sealed class VentaPromocion
     public int PromocionId { get; set; }
     public decimal DescuentoAplicado { get; set; }
     public string? CondicionesAplicadas { get; set; }
+    public Venta Venta { get; set; } = null!;
+    public Promocion Promocion { get; set; } = null!;
 }
 
 /// <summary>Promocion comercial (tabla promocion). RF42/RF43.</summary>

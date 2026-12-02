@@ -162,17 +162,6 @@ public sealed class CreditoServicio(BajoCeroDbContext db, AuditoriaService audit
             })
             .ToListAsync(ct);
 
-        var ventaIds = ventas.Select(v => v.VentaId).ToList();
-
-        var pagoIds = await db.Pagos
-            .Where(p => ventaIds.Contains(p.VentaId))
-            .Select(p => p.PagoId)
-            .ToListAsync(ct);
-
-        var reembolsado = await db.Reembolsos
-            .Where(r => r.Estado == "confirmado" && pagoIds.Contains(r.PagoId))
-            .SumAsync(r => (decimal?)r.Importe, ct) ?? 0m;
-
         var detalle = ventas
             .Select(v => new SaldoVentaResponse(
                 v.VentaId,
@@ -206,7 +195,7 @@ public sealed class CreditoServicio(BajoCeroDbContext db, AuditoriaService audit
             cliente.RazonSocial,
             credito is not null,
             credito?.Limite,
-            deudaConfirmadas + pendientePedidos - reembolsado,
+            deudaConfirmadas + pendientePedidos,
             deudaConfirmadas,
             pendientePedidos,
             detalle));
